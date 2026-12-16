@@ -35,6 +35,22 @@
     padding: 0;
 }
 
+/* Barra de rolagem fina, no tom da página */
+html{
+    scrollbar-width: thin;
+    scrollbar-color: rgb(200 182 255 / 35%) transparent;
+}
+html::-webkit-scrollbar{
+    width: 6px;
+}
+html::-webkit-scrollbar-track{
+    background: transparent;
+}
+html::-webkit-scrollbar-thumb{
+    background: rgb(200 182 255 / 35%);
+    border-radius: var(--rounded-pill);
+}
+
 html{
     background-color: var(--bg);
     color-scheme: dark;
@@ -64,7 +80,36 @@ body::after{
 
 /* Elementos que entram de lado (x: 80 no GSAP) não podem alargar a página no celular */
 main{
+    position: relative;
+    z-index: 1;
     overflow-x: clip;
+}
+
+/* Conteúdo que rola, por cima da forma em 3D (o ScrollSmoother deixa ele fixo e move por dentro) */
+#smooth-wrapper{
+    position: relative;
+    z-index: 1;
+}
+
+/* Forma em 3D: fica parada na tela, atrás do conteúdo, e só aparece quando o script começa */
+/* Voltar ao topo: só no celular (no computador o logo do menu já faz isso) */
+.back-to-top{
+    display: none;
+}
+
+.forma{
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 1s ease;
+
+    &.is-ready{
+        opacity: 1;
+    }
 }
 
 img{
@@ -179,6 +224,19 @@ i{
     max-width: 560px;
 }
 
+/* Link no meio do texto: discreto, sublinhado só de leve */
+.inline-link{
+    color: var(--title-color);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, var(--primary-color) 50%, transparent);
+    text-underline-offset: 0.2em;
+    transition: text-decoration-color 0.3s ease;
+
+    &:hover{
+        text-decoration-color: var(--primary-color);
+    }
+}
+
 /* Navbar */
 .site-navbar{
     position: fixed;
@@ -277,6 +335,8 @@ i{
     z-index: -1;
     opacity: 0;
     transition: opacity 1.5s ease;
+    /* As partículas somem no pé do topo. A máscara é só delas: não cobre a forma 3D de trás */
+    mask-image: linear-gradient(to bottom, black 70%, transparent);
 
     &.is-ready{
         opacity: 1;
@@ -286,12 +346,15 @@ i{
 .hero-glow{
     position: absolute;
     z-index: -2;
-    width: min(900px, 120vw);
+    /* Cabe inteiro na altura da primeira seção e fica no meio dela:
+       assim o brilho some antes da borda e não aparece cortado na troca para a segunda */
+    width: min(900px, 120vw, 125dvh);
     aspect-ratio: 1;
-    top: 15%;
+    top: 50%;
+    translate: 0 -50%;
     border-radius: 50%;
-    background: radial-gradient(circle, rgb(200 182 255 / 22%) 0%, rgb(200 182 255 / 6%) 40%, transparent 70%);
-    filter: blur(40px);
+    /* Brilho feito só com degradê (mais paradas = borda macia); sem filter: blur, que pesava na rolagem */
+    background: radial-gradient(circle, rgb(200 182 255 / 20%) 0%, rgb(200 182 255 / 12%) 22%, rgb(200 182 255 / 5%) 45%, rgb(200 182 255 / 1.5%) 62%, transparent 72%);
 }
 
 /* Esmaece as partículas nas bordas e atrás do texto */
@@ -302,8 +365,7 @@ i{
     z-index: -1;
     pointer-events: none;
     background:
-        radial-gradient(ellipse 45% 35% at 50% 50%, rgb(14 14 13 / 70%), transparent 100%),
-        linear-gradient(to bottom, transparent 70%, var(--bg));
+        radial-gradient(ellipse 45% 35% at 50% 50%, rgb(14 14 13 / 70%), transparent 100%);
 }
 
 .hero-content{
@@ -403,6 +465,21 @@ i{
     max-width: 1400px;
     margin-inline: auto;
 }
+/* No computador, foto, texto e números cabem numa tela só: a rolagem foca o "Sobre mim" inteiro de uma vez */
+@media (min-width: 981px){
+    .manifesto{
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        min-height: 100dvh;
+        padding-top: clamp(5.5rem, 11dvh, 7rem);
+        padding-bottom: clamp(1.5rem, 4dvh, 3rem);
+
+        .about{
+            margin-bottom: clamp(2rem, 5dvh, 3.5rem);
+        }
+    }
+}
 
 .about{
     display: grid;
@@ -457,11 +534,16 @@ i{
             font-size: 1.05rem;
             color: var(--primary-color);
         }
+        small{
+            margin-top: 0.2rem;
+            font-size: 0.8rem;
+            color: var(--subtitle-color);
+        }
     }
 }
 
 .manifesto-text{
-    font-size: clamp(1.6rem, 3.2vw, 3.2rem);
+    font-size: clamp(1.5rem, 2.8vw, 2.8rem);
     font-weight: 300;
     line-height: 1.2;
     letter-spacing: -0.025em;
@@ -508,14 +590,27 @@ i{
     overflow: hidden;
     transition: --tint 0.8s ease;
     background:
-        radial-gradient(ellipse 60% 50% at 75% 60%, color-mix(in srgb, var(--tint) 12%, transparent), transparent 70%),
-        var(--bg);
+        radial-gradient(ellipse 60% 50% at 75% 60%, color-mix(in srgb, var(--tint) 12%, transparent), transparent 70%);
 }
 
 .projects-header{
     padding: var(--section-padding);
     padding-bottom: 0;
     margin-bottom: 0;
+    /* Título e texto no meio da página, alinhados com os cards centralizados */
+    margin-inline: auto;
+    text-align: center;
+    max-width: 1100px;
+
+    /* O título cabe numa linha só no computador */
+    .section-title{
+        white-space: nowrap;
+    }
+    .section-subtitle{
+        max-width: 760px;
+        margin-inline: auto;
+        text-wrap: balance;
+    }
 }
 
 .projects-track{
@@ -538,6 +633,8 @@ i{
         flex-direction: row;
         width: max-content;
         padding-block: 0;
+        /* Sobra igual dos dois lados: o primeiro e o último card também param no meio da tela */
+        padding-inline: calc((100vw - min(1200px, 85vw)) / 2);
     }
     .project{
         width: min(1200px, 85vw);
@@ -758,6 +855,11 @@ i{
     color: var(--project-color);
 }
 
+/* O botão de detalhes só existe no celular */
+.project-toggle{
+    display: none;
+}
+
 .project-visual{
     position: relative;
     display: flex;
@@ -914,107 +1016,53 @@ i{
     }
 }
 
-.projects-progress{
-    position: absolute;
-    left: clamp(1.25rem, 6vw, 6rem);
-    right: clamp(1.25rem, 6vw, 6rem);
-    bottom: 2.5rem;
-    height: 1px;
-    background-color: var(--border);
-
-    span{
-        display: block;
-        height: 100%;
-        background-color: var(--tint);
-        transform: scaleX(0);
-        transform-origin: left;
-    }
-}
-
-/* Quarta seção */
-.timeline{
-    padding: var(--section-padding);
-    max-width: 1200px;
-    margin-inline: auto;
-}
-
-.milestones{
-    --progress: 1;
-    position: relative;
+/* Atalhos da vitrine: só existem quando os projetos correm na horizontal */
+/* Índice dos projetos: no celular fica em cima da lista; no computador, embaixo da vitrine */
+.projects-index{
     display: flex;
-    flex-direction: column;
-    gap: 3.5rem;
-    padding-left: 2rem;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding-inline: clamp(1.25rem, 6vw, 6rem);
+    margin-bottom: 1.5rem;
+}
+/* No computador fica embaixo, no centro, sobre a borda de baixo dos cards (só na folga deles, sem cobrir texto) */
+.is-horizontal .projects-index{
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0.9rem;
+    z-index: 2;
+    justify-content: center;
+    margin: 0;
+}
+.projects-index-link{
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.45rem;
+    padding: 0.45rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--rounded-pill);
+    background-color: rgb(14 14 13 / 60%);
+    font-size: 0.85rem;
+    color: var(--subtitle-color);
+    text-decoration: none;
+    transition: color 0.3s ease, border-color 0.3s ease, background-color 0.3s ease;
 
-    &::before, &::after{
-        content: "";
-        position: absolute;
-        left: 0;
-        top: 0;
-        width: 1px;
-        height: 100%;
+    &:hover,
+    &:focus-visible{
+        color: var(--title-color);
+        border-color: var(--border-strong);
     }
-    &::before{
-        background-color: var(--border);
-    }
-    &::after{
-        background: linear-gradient(to bottom, var(--primary-color), #7ee2a8);
-        transform: scaleY(var(--progress));
-        transform-origin: top;
+    &.is-ativo{
+        color: var(--title-color);
+        border-color: var(--tint);
+        background-color: rgb(200 182 255 / 10%);
     }
 }
-
-.milestone{
-    position: relative;
-    display: grid;
-    grid-template-columns: 140px 1fr;
-    gap: 2rem;
-    align-items: start;
-
-    .milestone-content{
-        padding-top: 0.35rem;
-    }
-
-    .milestone-dot{
-        position: absolute;
-        z-index: 1;
-        left: calc(-2rem - 6px);
-        top: 0.9rem;
-        width: 13px;
-        height: 13px;
-        border-radius: 50%;
-        background-color: var(--bg);
-        border: 1px solid var(--border-strong);
-        transition: background-color 0.4s ease, border-color 0.4s ease;
-    }
-    &.is-active .milestone-dot{
-        background-color: var(--primary-color);
-        border-color: var(--primary-color);
-        box-shadow: 0 0 20px var(--primary-color);
-    }
-
-    .milestone-year{
-        font-family: var(--font-serif);
-        font-style: italic;
-        font-size: clamp(2.5rem, 5vw, 4rem);
-        line-height: 1;
-        color: var(--subtitle-color);
-        transition: color 0.4s ease;
-    }
-    &.is-active .milestone-year{
-        color: var(--title-color);
-    }
-
-    h3{
-        font-size: 1.5rem;
-        font-weight: 400;
-        color: var(--title-color);
-        margin-bottom: 0.4rem;
-    }
-    p{
-        color: var(--subtitle-color);
-        max-width: 560px;
-    }
+.projects-index-number{
+    font-family: var(--font-serif);
+    font-style: italic;
+    color: var(--tint);
 }
 
 /* Quinta seção */
@@ -1045,6 +1093,50 @@ i{
     }
     p{
         color: var(--subtitle-color);
+    }
+}
+
+/* Cargos: do autônomo ao efetivo, em linha */
+.roles{
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.5rem;
+    margin-top: 2.5rem;
+    list-style: none;
+}
+.role{
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    padding-left: 1rem;
+    border-left: 1px solid var(--border-strong);
+
+    &:first-child{
+        border-left-color: var(--primary-color);
+    }
+    .role-period{
+        font-size: 0.75rem;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        color: var(--primary-color);
+    }
+    strong{
+        font-weight: 400;
+        color: var(--title-color);
+    }
+    span:last-child{
+        font-size: 0.9rem;
+        color: var(--subtitle-color);
+    }
+}
+
+.systems-more{
+    grid-column: 1 / -1;
+    color: var(--subtitle-color);
+
+    strong{
+        font-weight: 400;
+        color: var(--title-color);
     }
 }
 
@@ -1118,47 +1210,113 @@ i{
 
 /* Sexta seção */
 .stack{
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-    padding-block: clamp(3rem, 8dvh, 6rem);
-    border-block: 1px solid var(--border);
-    overflow: hidden;
+    padding: var(--section-padding);
+    /* Um pouco mais larga que as outras: os blocos ficam mais baixos e a seção cabe numa tela */
+    max-width: 1320px;
+    margin-inline: auto;
+    box-sizing: content-box;
+
+    .section-header{
+        max-width: none;
+        margin-bottom: clamp(2rem, 5dvh, 3rem);
+    }
+}
+/* No computador a seção ocupa uma tela, com o conteúdo no meio (como o Processo) */
+@media (min-width: 981px){
+    .stack{
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        min-height: 100dvh;
+        padding: clamp(5.5rem, 11dvh, 7rem) clamp(1.25rem, 4vw, 4rem) clamp(1.5rem, 4dvh, 3rem);
+    }
 }
 
-.marquee{
+/* Grade em blocos: a stack do dia a dia e o que estou explorando em cima; cada área embaixo */
+.stack-bento{
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+}
+.stack-card{
     display: flex;
-    overflow: hidden;
-    mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+    flex-direction: column;
+    gap: 0.6rem;
+    padding: clamp(1.25rem, 2vw, 1.75rem);
+    border: 1px solid var(--border);
+    border-radius: var(--rounded);
+    /* Quase opaco: as estrelas do fundo passam por trás sem atrapalhar a leitura */
+    background-color: rgb(20 20 19 / 88%);
+
+    h3{
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 1rem;
+        font-weight: 500;
+        color: var(--title-color);
+    }
+    p{
+        font-size: 0.9rem;
+        line-height: 1.5;
+        color: var(--subtitle-color);
+    }
+    ul{
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.4rem;
+        margin-top: auto;
+        padding: 0.4rem 0 0;
+        list-style: none;
+    }
+    li{
+        padding: 0.3rem 0.8rem;
+        border: 1px solid var(--border);
+        border-radius: var(--rounded-pill);
+        font-size: 0.8rem;
+        color: var(--text-color);
+    }
+
+    /* O dia a dia ocupa metade da largura, com os nomes grandes */
+    &.is-destaque{
+        grid-column: span 2;
+
+        ul{
+            gap: 0.25rem 1.25rem;
+        }
+        li{
+            padding: 0;
+            border: none;
+            font-size: clamp(1.5rem, 2.6vw, 2.25rem);
+            font-weight: 300;
+            letter-spacing: -0.02em;
+            color: var(--title-color);
+        }
+    }
+    &.is-explorando{
+        grid-column: span 2;
+        border-color: rgb(200 182 255 / 30%);
+        background-image: radial-gradient(circle at 100% 0%, rgb(200 182 255 / 12%), transparent 60%);
+
+        li{
+            border-color: rgb(200 182 255 / 30%);
+            color: var(--primary-color);
+        }
+    }
 }
-.marquee-track{
-    display: flex;
-    flex-shrink: 0;
+/* Ponto pulsando: estou usando agora */
+.stack-pulse{
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background-color: var(--primary-color);
+    animation: pulsar 2s ease-in-out infinite;
 }
-.marquee-item{
-    display: flex;
-    align-items: center;
-    flex-shrink: 0;
-    padding-inline: 1.5rem;
-    white-space: nowrap;
-}
-.marquee-item::after{
-    content: "✦";
-    margin-left: 3rem;
-    font-size: 0.4em;
-    color: var(--primary-color);
-}
-.marquee-main .marquee-item{
-    font-size: clamp(2.5rem, 7vw, 6rem);
-    font-weight: 200;
-    letter-spacing: -0.03em;
-    color: var(--title-color);
-}
-.marquee-secondary .marquee-item{
-    font-family: var(--font-serif);
-    font-style: italic;
-    font-size: clamp(1.6rem, 3.5vw, 3rem);
-    color: var(--subtitle-color);
+@keyframes pulsar{
+    50%{
+        opacity: 0.35;
+        transform: scale(0.7);
+    }
 }
 
 /* Sétima seção */
@@ -1167,6 +1325,17 @@ i{
     padding: var(--section-padding);
     max-width: 1400px;
     margin-inline: auto;
+}
+/* No computador o Processo ocupa a tela inteira, com o conteúdo no meio, sem pedaços das vizinhas */
+@media (min-width: 981px){
+    .process{
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        min-height: 100dvh;
+        padding-top: clamp(5.5rem, 11dvh, 7rem);
+        padding-bottom: clamp(2rem, 6dvh, 4rem);
+    }
 }
 
 .steps{
@@ -1231,6 +1400,20 @@ i{
     margin-bottom: 4rem;
 }
 
+/* Disponibilidade, com o mesmo pontinho verde do topo */
+.contact-note{
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: -2rem;
+    margin-bottom: 3rem;
+    color: var(--subtitle-color);
+
+    .status-dot{
+        flex-shrink: 0;
+    }
+}
+
 .contact-links{
     display: flex;
     flex-wrap: wrap;
@@ -1278,6 +1461,8 @@ i{
 }
 
 .site-footer{
+    position: relative;
+    z-index: 1;
     display: flex;
     justify-content: space-between;
     gap: 1rem;

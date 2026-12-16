@@ -43,21 +43,90 @@
         grid-template-columns: minmax(0, 1fr);
         min-height: auto;
     }
+    /* Card compacto: imagem, nome, resumo e botões; o resto abre em "Ver detalhes".
+       As duas colunas somem (display: contents) para cada parte poder ser reordenada */
+    .project{
+        gap: 1rem;
+        padding: 1.25rem;
+    }
+    .project-info,
     .project-visual{
+        display: contents;
+    }
+    .project-phones,
+    .project-screens{
         order: -1;
-        min-height: 0;
+        margin-bottom: 0.5rem;
     }
     .project-phones{
-        min-height: 320px;
+        min-height: 260px;
     }
-    .projects-progress{
+    /* Telas de computador: só a altura da própria imagem, sem sobra em volta */
+    .project-screens{
+        min-height: 0;
+        margin-block: 0 0.5rem;
+    }
+    .project-summary{
+        margin-bottom: 0;
+    }
+    .project-demo{
+        order: 1;
+        align-items: stretch;
+        margin-top: 0.25rem;
+        text-align: left;
+
+        .project-links{
+            flex-direction: column;
+        }
+        .btn{
+            justify-content: center;
+        }
+    }
+    .project-toggle{
+        order: 2;
+        display: inline-flex;
+        justify-content: space-between;
+        align-items: center;
+        width: 100%;
+        padding: 0.85rem 0;
+        border: none;
+        border-top: 1px solid var(--border);
+        background: none;
+        font: inherit;
+        font-size: 0.95rem;
+        color: var(--title-color);
+        cursor: pointer;
+
+        span{
+            font-size: 1.25rem;
+            color: var(--project-color);
+        }
+    }
+    .project-more{
+        order: 3;
         display: none;
+    }
+    .project.is-aberto .project-more{
+        display: block;
+    }
+    /* Índice dos projetos com respiro abaixo do subtítulo */
+    .projects-index{
+        margin-top: 2rem;
+        margin-bottom: 0;
     }
 
     .experience-grid{
         grid-template-columns: 1fr;
     }
+    .roles{
+        grid-template-columns: 1fr;
+        gap: 1.25rem;
+    }
     .skills{
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .stack-bento{
         grid-template-columns: repeat(2, 1fr);
     }
 
@@ -71,6 +140,33 @@
 }
 
 @media (max-width: 768px){
+    .back-to-top{
+        position: fixed;
+        right: 1rem;
+        bottom: 1rem;
+        z-index: 50;
+        display: grid;
+        place-items: center;
+        width: 2.75rem;
+        height: 2.75rem;
+        border: 1px solid var(--border-strong);
+        border-radius: 50%;
+        background-color: rgb(14 14 13 / 80%);
+        backdrop-filter: blur(8px);
+        color: var(--title-color);
+        text-decoration: none;
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(0.5rem);
+        transition: opacity 0.3s ease, transform 0.3s ease, visibility 0.3s;
+
+        &.is-visivel{
+            opacity: 1;
+            visibility: visible;
+            transform: none;
+        }
+    }
+
     .hero{
         /* Compensa o espaço extra embaixo da bolinha, para o título não descer */
         padding-bottom: calc(140px + 1.5rem);
@@ -99,13 +195,17 @@
         font-weight: 300;
     }
 
-    .milestone{
-        grid-template-columns: 1fr;
-        gap: 0.5rem;
-    }
-
     .skills{
         grid-template-columns: 1fr;
+    }
+
+    /* Celular: um bloco por linha */
+    .stack-bento{
+        grid-template-columns: 1fr;
+    }
+    .stack-card.is-destaque,
+    .stack-card.is-explorando{
+        grid-column: auto;
     }
 
     .steps{
@@ -127,6 +227,12 @@
 
     .contact-link{
         width: 100%;
+    }
+    /* O pontinho vai para cima do texto, como no topo */
+    .contact-note{
+        flex-direction: column;
+        margin-top: -1.5rem;
+        margin-bottom: 2.5rem;
     }
 
     .site-footer{

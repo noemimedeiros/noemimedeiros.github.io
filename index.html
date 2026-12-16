@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Noemi Medeiros · Desenvolvedora Full-Stack</title>
-    <meta name="description" content="Portfólio de Noemi Medeiros, desenvolvedora full-stack com foco em front-end, do design ao código.">
+    <meta name="description" content="Portfólio de Noemi Medeiros, desenvolvedora full-stack, do design ao código.">
     <meta name="theme-color" content="#0e0e0d">
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <link rel="canonical" href="https://noemimedeiros.github.io/portfolio/">
@@ -15,16 +15,37 @@
     <meta property="og:site_name" content="Noemi Medeiros">
     <meta property="og:url" content="https://noemimedeiros.github.io/portfolio/">
     <meta property="og:title" content="Noemi Medeiros · Desenvolvedora Full-Stack">
-    <meta property="og:description" content="Portfólio de Noemi Medeiros, desenvolvedora full-stack com foco em front-end, do design ao código.">
+    <meta property="og:description" content="Portfólio de Noemi Medeiros, desenvolvedora full-stack, do design ao código.">
     <meta property="og:image" content="https://noemimedeiros.github.io/portfolio/og-image.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta property="og:image:alt" content="Noemi Medeiros, Desenvolvedora Full-Stack. Do design ao código.">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Noemi Medeiros · Desenvolvedora Full-Stack">
-    <meta name="twitter:description" content="Portfólio de Noemi Medeiros, desenvolvedora full-stack com foco em front-end, do design ao código.">
+    <meta name="twitter:description" content="Portfólio de Noemi Medeiros, desenvolvedora full-stack, do design ao código.">
     <meta name="twitter:image" content="https://noemimedeiros.github.io/portfolio/og-image.png">
     <meta name="google-site-verification" content="Gy2Y7sn_oBmCdSSoxq5811orq6ipLM8CI9ldzd0vDyw" />
+    <link rel="sitemap" type="application/xml" href="https://noemimedeiros.github.io/portfolio/sitemap.xml">
+
+    <!-- Dados para o Google ligar o portfólio ao meu nome e aos meus perfis -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "ProfilePage",
+        "url": "https://noemimedeiros.github.io/portfolio/",
+        "mainEntity": {
+            "@type": "Person",
+            "name": "Noemi Medeiros",
+            "jobTitle": "Desenvolvedora Full-Stack",
+            "url": "https://noemimedeiros.github.io/portfolio/",
+            "image": "https://noemimedeiros.github.io/portfolio/og-image.png",
+            "sameAs": [
+                "https://www.linkedin.com/in/noemi-medeiros",
+                "https://github.com/noemimedeiros"
+            ]
+        }
+    }
+    </script>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -48,6 +69,15 @@
         <a class="btn button-filled" href="#contato">Vamos conversar</a>
     </nav>
 
+    <!-- Forma em 3D que acompanha a rolagem, por trás de todo o conteúdo -->
+    <canvas class="forma" aria-hidden="true"></canvas>
+    <!-- No celular: volta ao topo sem precisar rolar a página inteira -->
+    <a class="back-to-top" href="#topo" aria-label="Voltar ao topo">↑</a>
+
+    <!-- Rolagem suave (ScrollSmoother): tudo que rola fica aqui dentro; o que é fixo fica fora -->
+    <div id="smooth-wrapper">
+    <div id="smooth-content">
+
     <main id="conteudo">
         <!-- Primeira seção -->
         <section class="hero" id="topo">
@@ -57,7 +87,7 @@
             <div class="hero-content">
                 <p class="eyebrow hero-eyebrow">
                     <span class="status-dot" aria-hidden="true"></span>
-                    Desenvolvedora Full-Stack · foco em Front-End
+                    Desenvolvedora Full-Stack
                 </p>
                 <h1 class="hero-title">
                     Do <i>design</i> ao código.
@@ -86,6 +116,7 @@
                     <figcaption>
                         <strong>Noemi Medeiros</strong>
                         <span>Bacharel em Ciência da Computação</span>
+                        <small>Pós-graduanda em Arquitetura de Software · PUC-PR</small>
                     </figcaption>
                 </figure>
                 <div class="about-content">
@@ -104,8 +135,8 @@
                     <span>anos desenvolvendo software</span>
                 </div>
                 <div class="number">
-                    <strong><span class="counter" data-valor="2">0</span></strong>
-                    <span>sistemas de gestão pública no dia a dia</span>
+                    <strong><span class="counter" data-valor="4">0</span></strong>
+                    <span>sistemas de gestão pública desenvolvidos</span>
                 </div>
                 <div class="number">
                     <strong><span class="counter" data-valor="3">0</span></strong>
@@ -120,38 +151,51 @@
                 <p class="eyebrow">Projetos</p>
                 <h2 class="section-title">Do papel ao <i>produto.</i></h2>
                 <p class="section-subtitle">
-                    O Ixoye Connect já está no ar e o Magretes Motos foi entregue a um cliente.
                     Todos foram pensados por inteiro: requisitos, banco de dados, back-end,
                     front-end e experiência.
                 </p>
             </div>
             <div class="projects-pin">
+                <!-- Índice dos projetos: mostra quantos são, em qual está e leva direto a qualquer um -->
+                <nav class="projects-index" aria-label="Lista de projetos"></nav>
                 <div class="projects-track"></div>
-                <div class="projects-progress" aria-hidden="true"><span></span></div>
             </div>
         </section>
 
         <!-- Quarta seção -->
-        <section class="timeline">
-            <div class="section-header">
-                <p class="eyebrow">Trajetória</p>
-                <h2 class="section-title">Cada projeto, <i>um degrau.</i></h2>
-                <p class="section-subtitle">
-                    Os mais antigos não mostram o meu teto, mostram de onde eu vim.
-                </p>
-            </div>
-            <ol class="milestones"></ol>
-        </section>
-
-        <!-- Quinta seção -->
         <section class="experience" id="experiencia">
             <div class="section-header">
-                <p class="eyebrow">Experiência</p>
-                <h2 class="section-title">Prestcontas</h2>
+                <p class="eyebrow">Trajetória</p>
+                <h2 class="section-title"><i>Experiência</i> profissional.</h2>
                 <p class="section-subtitle">
-                    Onde passei mais tempo, trabalhando em sistemas de gestão pública.
+                    Quase quatro anos nos sistemas de gestão pública da
+                    <a class="inline-link" href="https://prestcontas.com.br" target="_blank" rel="noopener">PrestContas</a>:
+                    primeiro na própria empresa, depois na Insight Technology GPC, a empresa de software do grupo.
                     As telas são confidenciais, então aqui fica o que eu construí.
                 </p>
+                <!-- Cargos em ordem, do mais recente ao primeiro (a monitoria entra aqui, no lugar da antiga seção de trajetória) -->
+                <ol class="roles">
+                    <li class="role">
+                        <span class="role-period">2023 — 2025</span>
+                        <strong>Desenvolvedora Full-Stack</strong>
+                        <span>Insight Technology GPC · efetivada em 2024</span>
+                    </li>
+                    <li class="role">
+                        <span class="role-period">2023</span>
+                        <strong>Monitora bolsista</strong>
+                        <span>Engenharia de Software 1 · dois semestres, 370 horas</span>
+                    </li>
+                    <li class="role">
+                        <span class="role-period">2022 — 2023</span>
+                        <strong>Estagiária em Desenvolvimento</strong>
+                        <span>PrestContas</span>
+                    </li>
+                    <li class="role">
+                        <span class="role-period">2022 — 2023</span>
+                        <strong>Desenvolvedora autônoma</strong>
+                        <span>PrestContas</span>
+                    </li>
+                </ol>
             </div>
 
             <div class="experience-grid">
@@ -177,25 +221,24 @@
                     <h3>Sistombamento</h3>
                     <p>Controle de tombamento e patrimônio público.</p>
                 </article>
+                <p class="systems-more">Também trabalhei no <strong>Sispesquisas</strong> e no <strong>Siseventos</strong>.</p>
 
                 <ul class="skills">
                     <li class="skill"><strong>Módulos novos</strong><span>Funcionalidades criadas do zero e integradas a sistemas que já existiam.</span></li>
                     <li class="skill"><strong>CRUDs e APIs</strong><span>Telas de cadastro, consulta e integração entre sistemas.</span></li>
                     <li class="skill"><strong>Banco de dados</strong><span>Tabelas, functions, procedures e eventos no MySQL.</span></li>
-                    <li class="skill"><strong>Requisitos</strong><span>Levantamento e escrita de requisitos com as áreas de negócio.</span></li>
+                    <li class="skill"><strong>Requisitos</strong><span>Levantamento e escrita de requisitos com as áreas de negócio, com diagramas UML.</span></li>
                     <li class="skill"><strong>Legado e refatoração</strong><span>Manutenção de código antigo, deixando mais fácil de mexer depois.</span></li>
                     <li class="skill"><strong>Responsividade</strong><span>Telas que funcionam no celular, no tablet e no computador.</span></li>
+                    <li class="skill"><strong>Arquitetura</strong><span>Definição e evolução da arquitetura dos sistemas.</span></li>
+                    <li class="skill"><strong>Ambientes</strong><span>Linux, Docker Compose e Poetry, do desenvolvimento ao deploy.</span></li>
+                    <li class="skill"><strong>Mentoria</strong><span>Orientação dos estagiários no dia a dia do time.</span></li>
                 </ul>
             </div>
         </section>
 
-        <!-- Sexta seção -->
-        <section class="stack" aria-label="Tecnologias">
-            <div class="marquee marquee-main"></div>
-            <div class="marquee marquee-secondary"></div>
-        </section>
 
-        <!-- Sétima seção -->
+        <!-- Quinta seção -->
         <section class="process" id="processo">
             <div class="section-header">
                 <p class="eyebrow">Processo</p>
@@ -234,10 +277,24 @@
             </div>
         </section>
 
-        <!-- Oitava seção -->
+        <!-- Sexta seção -->
+        <section class="stack" id="tecnologias" aria-labelledby="stack-titulo">
+            <div class="section-header">
+                <p class="eyebrow">Tecnologias</p>
+                <h2 class="section-title" id="stack-titulo">Uma stack <i>inteira</i>, do banco à tela.</h2>
+            </div>
+            <!-- Grade em blocos: a stack do dia a dia em destaque, depois cada área e o que estou explorando -->
+            <div class="stack-bento"></div>
+        </section>
+
+        <!-- Sétima seção -->
         <section class="contact" id="contato">
             <p class="eyebrow">Contato</p>
             <h2 class="contact-title">Vamos <i>conversar</i> sobre o seu projeto?</h2>
+            <p class="contact-note">
+                <span class="status-dot" aria-hidden="true"></span>
+                Aberta a vagas remotas, no Brasil e no exterior · Inglês profissional
+            </p>
             <div class="contact-links"></div>
         </section>
     </main>
@@ -249,5 +306,8 @@
             <span>Feito com TypeScript, GSAP e um pouco de Rust.</span>
         </a>
     </footer>
+
+    </div>
+    </div>
 </body>
 </html>

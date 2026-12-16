@@ -7,21 +7,29 @@ export const perfil = {
     linkedin: "https://www.linkedin.com/in/noemi-medeiros",
 }
 
-export interface Marco {
-    ano: string
+// Tecnologias, em blocos: o que uso todo dia, cada área com o que faço nela, e o que estou explorando
+export interface BlocoStack {
     titulo: string
     texto: string
+    itens: string[]
+    tipo?: "destaque" | "explorando"
 }
 
-export const trajetoria: Marco[] = [
-    { ano: "2022", titulo: "ZéCafés", texto: "Primeiro sistema completo, da modelagem do banco à tela de venda, em Engenharia de Software 1." },
-    { ano: "2023", titulo: "Monitora", texto: "Volto à disciplina como monitora, ajudando a próxima turma a tirar os projetos do papel." },
-    { ano: "2024", titulo: "Ixoye Connect", texto: "Meu TCC vira produto: um sistema para igrejas pensado do requisito ao deploy." },
-    { ano: "2025", titulo: "Magretes Motos", texto: "Front-end inteiro de um sistema de gestão: tema escuro, PWA e gestos no celular." },
-    { ano: "2026", titulo: "Zelo", texto: "Saio da zona de conforto com Flutter, Supabase e Angular, e levo o GSAP para o Ixoye." },
+export const stack: BlocoStack[] = [
+    {
+        titulo: "No dia a dia",
+        texto: "A base dos sistemas de gestão pública e dos meus projetos.",
+        itens: ["Python", "Django", "JavaScript", "SQL", "MySQL", "Docker"],
+        tipo: "destaque",
+    },
+    {
+        titulo: "Explorando agora",
+        texto: "Fora da minha stack de costume: o Zelo e o fundo animado deste site.",
+        itens: ["Flutter", "Dart", "Supabase", "Angular", "Rust"],
+        tipo: "explorando",
+    },
+    { titulo: "Back-end", texto: "APIs, regras de negócio e tarefas em segundo plano.", itens: ["Django REST Framework", "Celery", "Redis"] },
+    { titulo: "Front-end", texto: "Telas responsivas e animações que guiam o usuário.", itens: ["TypeScript", "HTML", "CSS", "GSAP"] },
+    { titulo: "Dados", texto: "Modelagem, functions, procedures e eventos.", itens: ["MySQL", "PostgreSQL"] },
+    { titulo: "Ferramentas", texto: "Do protótipo ao deploy.", itens: ["Figma", "Git", "Linux", "Poetry"] },
 ]
-
-export const stack = {
-    principais: ["Python", "Django", "JavaScript", "SQL", "MySQL", "Docker"],
-    outras: ["Redis", "Celery", "HTML", "CSS", "Git", "TypeScript", "Rust", "GSAP", "Figma"],
-}

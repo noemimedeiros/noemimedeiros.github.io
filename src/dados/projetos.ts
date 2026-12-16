@@ -65,14 +65,14 @@ export const projetos: Projeto[] = [
     },
     {
         id: "ixoye",
-        nome: "Ixoye Connect",
+        nome: "IxoyeConnect",
         periodo: "2024 — hoje",
         status: "No ar",
         contexto: "Projeto autoral e TCC",
         resumo: "Sistema de gestão e comunicação para igrejas. Um PWA que reúne membros, departamentos, eventos, escalas, conteúdos, contribuições e relatórios num só lugar.",
         papel: ["Idealização", "Requisitos", "Modelagem do banco", "Back-end", "Front-end", "UI/UX"],
         destaques: [
-            "Já atende os primeiros clientes locais",
+            "SaaS com clientes locais pagando assinatura",
             "Gestão de membros, departamentos, eventos e escalas",
             "Notificações push e instalação como app (PWA)",
             "Ambiente com Docker: Django, MySQL e Vite",
@@ -81,8 +81,8 @@ export const projetos: Projeto[] = [
         stack: ["Python", "Django", "MySQL", "JavaScript", "Vite", "GSAP", "Docker"],
         cor: "#3dbd90",
         imagens: [
-            { src: "/img/ixoye/desktop.png", alt: "Painel do Ixoye Connect no computador", formato: "tela" },
-            { src: "/img/ixoye/celular.webp", alt: "Página inicial do Ixoye Connect no celular", formato: "mockup" },
+            { src: "/img/ixoye/desktop.png", alt: "Painel do IxoyeConnect no computador", formato: "tela" },
+            { src: "/img/ixoye/celular.webp", alt: "Página inicial do IxoyeConnect no celular", formato: "mockup" },
         ],
         links: [
             { rotulo: "Acessar o sistema", href: "https://ixoyeconnect.cloud/login/" },

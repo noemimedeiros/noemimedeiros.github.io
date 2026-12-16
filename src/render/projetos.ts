@@ -1,7 +1,7 @@
 // Monta a vitrine de projetos e a trajetória a partir dos dados.
 
+import type { BlocoStack } from "../dados/perfil"
 import type { Imagem, Link, Projeto } from "../dados/projetos"
-import type { Marco } from "../dados/perfil"
 
 // Os caminhos dos dados começam em /img. No GitHub Pages o site fica em /portfolio/
 function caminho(src: string): string {
@@ -98,15 +98,21 @@ export function renderizarProjetos(alvo: HTMLElement, projetos: Projeto[]): void
                 <h3 class="project-name">${projeto.nome}</h3>
                 <p class="project-context">${projeto.contexto}</p>
                 <p class="project-summary">${projeto.resumo}</p>
-                <ul class="project-highlights${projeto.status ? " has-status" : ""}">${lista(projeto.destaques, "highlight")}</ul>
-                <div class="project-tags">
-                    <div>
-                        <small>Meu papel</small>
-                        <ul>${lista(projeto.papel, "tag tag-role")}</ul>
-                    </div>
-                    <div>
-                        <small>Stack</small>
-                        <ul>${lista(projeto.stack, "tag")}</ul>
+                <!-- No celular os detalhes ficam fechados atrás de um botão, para o card não ficar enorme -->
+                <button class="project-toggle" type="button" aria-expanded="false" aria-controls="detalhes-${projeto.id}">
+                    Ver detalhes <span aria-hidden="true">+</span>
+                </button>
+                <div class="project-more" id="detalhes-${projeto.id}">
+                    <ul class="project-highlights${projeto.status ? " has-status" : ""}">${lista(projeto.destaques, "highlight")}</ul>
+                    <div class="project-tags">
+                        <div>
+                            <small>Meu papel</small>
+                            <ul>${lista(projeto.papel, "tag tag-role")}</ul>
+                        </div>
+                        <div>
+                            <small>Stack</small>
+                            <ul>${lista(projeto.stack, "tag")}</ul>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -118,21 +124,20 @@ export function renderizarProjetos(alvo: HTMLElement, projetos: Projeto[]): void
     `).join("")
 }
 
-export function renderizarTrajetoria(alvo: HTMLElement, marcos: Marco[]): void {
-    alvo.innerHTML = marcos.map((marco) => `
-        <li class="milestone">
-            <span class="milestone-dot" aria-hidden="true"></span>
-            <span class="milestone-year">${marco.ano}</span>
-            <div class="milestone-content">
-                <h3>${marco.titulo}</h3>
-                <p>${marco.texto}</p>
-            </div>
-        </li>
-    `).join("")
+// Índice da vitrine: número e nome de cada projeto, cada um leva direto ao seu card
+export function renderizarIndiceProjetos(alvo: HTMLElement, projetos: Projeto[]): void {
+    alvo.innerHTML = projetos.map((projeto, indice) => `
+        <a class="projects-index-link" href="#projeto-${projeto.id}" data-card="${indice}">
+            <span class="projects-index-number">${numero(indice)}</span>${projeto.nome}
+        </a>`).join("")
 }
 
-export function renderizarFaixa(alvo: HTMLElement, tecnologias: string[]): void {
-    // Repete a lista para o letreiro girar sem emenda
-    const itens = tecnologias.map((tecnologia) => `<span class="marquee-item">${tecnologia}</span>`).join("")
-    alvo.innerHTML = `<div class="marquee-track">${itens}${itens}</div>`
+// Tecnologias em blocos (bento)
+export function renderizarStack(alvo: HTMLElement, blocos: BlocoStack[]): void {
+    alvo.innerHTML = blocos.map((bloco) => `
+        <article class="stack-card${bloco.tipo ? ` is-${bloco.tipo}` : ""}">
+            <h3>${bloco.tipo === "explorando" ? '<span class="stack-pulse" aria-hidden="true"></span>' : ""}${bloco.titulo}</h3>
+            <p>${bloco.texto}</p>
+            <ul>${bloco.itens.map((item) => `<li>${item}</li>`).join("")}</ul>
+        </article>`).join("")
 }

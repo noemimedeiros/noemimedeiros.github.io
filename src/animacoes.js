@@ -26,7 +26,6 @@ export function iniciarAnimacoes() {
         primeiraSecao();
         segundaSecao();
         desktop ? terceiraSecaoHorizontal() : terceiraSecaoVertical();
-        quartaSecao();
         quintaSecao();
         sextaSecao();
         setimaSecao();
@@ -73,11 +72,11 @@ function primeiraSecao() {
         .from(".hero-glow", { opacity: 0, scale: 0.6, duration: 2, ease: "power2.out" }, 0)
         .from(".scroll-hint", { opacity: 0, duration: 1 }, "-=0.4");
 
-    // Texto sobe e desfoca enquanto a pessoa rola para fora do topo
+    // Texto sobe e some enquanto a pessoa rola para fora do topo
+    // (sem desfoque animado: redesenhar blur a cada quadro fazia a rolagem engasgar)
     gsap.to(".hero-content", {
         yPercent: -25,
         opacity: 0,
-        filter: "blur(8px)",
         ease: "none",
         scrollTrigger: {
             trigger: ".hero",
@@ -87,23 +86,16 @@ function primeiraSecao() {
         },
     });
 
-    gsap.to(".hero-glow", {
-        yPercent: 40,
-        scale: 1.3,
-        ease: "none",
-        scrollTrigger: {
-            trigger: ".hero",
-            start: "top top",
-            end: "bottom top",
-            scrub: true,
-        },
-    });
 }
 
 // Segunda seção
+// As animações começam quando o deslize vindo do topo está chegando (o gatilho já dispara no meio dele)
+const ESPERA_SOBRE = 0.7;
+
 function segundaSecao() {
     // A foto abre de baixo para cima, como uma cortina
     let fotoTimeline = gsap.timeline({
+        delay: ESPERA_SOBRE,
         scrollTrigger: {
             trigger: ".about-photo",
             start: "top 80%",
@@ -117,7 +109,6 @@ function segundaSecao() {
     })
     .from(".about-photo img", {
         scale: 1.3,
-        filter: "blur(12px)",
         duration: 1.4,
         ease: "power3.out",
     }, 0.2)
@@ -130,17 +121,16 @@ function segundaSecao() {
 
     const manifesto = SplitText.create(".manifesto-text", { type: "words" });
 
-    // Cada palavra acende conforme a rolagem
+    // As palavras acendem uma a uma quando a tela para (antes acendiam junto com a rolagem)
     gsap.from(manifesto.words, {
         opacity: 0.12,
-        stagger: 0.1,
-        ease: "none",
+        stagger: 0.045,
+        duration: 0.5,
+        ease: "power1.out",
+        delay: ESPERA_SOBRE + 0.15,
         scrollTrigger: {
             trigger: ".manifesto-text",
-            // Termina de acender quando o texto inteiro já está à vista
             start: "top 70%",
-            end: "bottom 80%",
-            scrub: true,
         },
     });
 
@@ -149,6 +139,7 @@ function segundaSecao() {
         y: 60,
         stagger: 0.15,
         duration: 1,
+        delay: ESPERA_SOBRE + 0.3,
         scrollTrigger: {
             trigger: ".numbers",
             start: "top 85%",
@@ -160,6 +151,7 @@ function segundaSecao() {
             textContent: contador.dataset.valor,
             duration: 1.6,
             ease: "power2.out",
+            delay: ESPERA_SOBRE + 0.4,
             snap: { textContent: 1 },
             scrollTrigger: {
                 trigger: contador,
@@ -187,20 +179,32 @@ function terceiraSecaoHorizontal() {
             start: "top top",
             end: () => `+=${trilho.scrollWidth - window.innerWidth}`,
             pin: true,
-            scrub: 1,
+            // Sem atraso próprio: a rolagem da página já é suavizada (e os atalhos pulam na hora)
+            scrub: true,
             invalidateOnRefresh: true,
         },
     });
 
-    gsap.to(".projects-progress span", {
-        scaleX: 1,
-        ease: "none",
-        scrollTrigger: {
-            trigger: ".projects-pin",
-            start: "top top",
-            end: () => `+=${trilho.scrollWidth - window.innerWidth}`,
-            scrub: true,
-        },
+    // Índice dos projetos: destaca o card que está no meio da tela
+    const indice = gsap.utils.toArray(".projects-index-link");
+    let ativo = -1;
+    const marcarAtivo = (progresso) => {
+        const novo = Math.round(progresso * (indice.length - 1));
+        if (novo === ativo) return;
+        ativo = novo;
+        indice.forEach((link, i) => {
+            link.classList.toggle("is-ativo", i === novo);
+            if (i === novo) link.setAttribute("aria-current", "true");
+            else link.removeAttribute("aria-current");
+        });
+    };
+    marcarAtivo(0);
+
+    ScrollTrigger.create({
+        trigger: ".projects-pin",
+        start: "top top",
+        end: () => `+=${trilho.scrollWidth - window.innerWidth}`,
+        onUpdate: (estado) => marcarAtivo(estado.progress),
     });
 
     gsap.from(".projects-header > *", {
@@ -269,50 +273,6 @@ function terceiraSecaoVertical() {
     });
 }
 
-// Quarta seção
-function quartaSecao() {
-    gsap.from(".timeline .section-header > *", {
-        ...surgir,
-        y: 50,
-        stagger: 0.12,
-        duration: 1,
-        scrollTrigger: {
-            trigger: ".timeline",
-            start: "top 75%",
-        },
-    });
-
-    // A linha da trajetória se desenha conforme a rolagem
-    gsap.from(".milestones", {
-        "--progress": 0,
-        ease: "none",
-        scrollTrigger: {
-            trigger: ".milestones",
-            start: "top 70%",
-            end: "bottom 60%",
-            scrub: true,
-        },
-    });
-
-    gsap.utils.toArray(".milestone").forEach((marco) => {
-        let marcoTimeline = gsap.timeline({
-            scrollTrigger: {
-                trigger: marco,
-                start: "top 72%",
-                toggleClass: "is-active",
-            },
-        });
-
-        marcoTimeline.from(marco.querySelector(".milestone-dot"), {
-            scale: 0,
-            duration: 0.5,
-            ease: "back.out(3)",
-        })
-        .from(marco.querySelector(".milestone-year"), { ...surgir, x: -40, duration: 0.7 }, "<")
-        .from(marco.querySelector(".milestone-content"), { ...surgir, x: 60, duration: 0.8 }, "<0.1");
-    });
-}
-
 // Quinta seção
 function quintaSecao() {
     gsap.from(".experience .section-header > *", {
@@ -346,6 +306,7 @@ function quintaSecao() {
         duration: 0.6,
         ease: "power2.out",
     }, "-=0.6")
+    .from(".systems-more", { ...surgir, y: 30, duration: 0.7 }, "-=0.6")
     .from(".skill", {
         ...surgir,
         y: 40,
@@ -354,30 +315,21 @@ function quintaSecao() {
     }, "-=0.8");
 }
 
-// Sexta seção
+// Sexta seção: os blocos de tecnologias sobem um depois do outro
 function sextaSecao() {
-    const faixas = [
-        { alvo: ".marquee-main .marquee-track", direcao: -1, duracao: 30 },
-        { alvo: ".marquee-secondary .marquee-track", direcao: 1, duracao: 40 },
-    ];
-
-    faixas.forEach(({ alvo, direcao, duracao }) => {
-        const letreiro = gsap.fromTo(alvo,
-            { xPercent: direcao < 0 ? 0 : -50 },
-            { xPercent: direcao < 0 ? -50 : 0, duration: duracao, ease: "none", repeat: -1 }
-        );
-
-        // Acelera quando a pessoa rola mais rápido
-        ScrollTrigger.create({
-            trigger: ".stack",
-            start: "top bottom",
-            end: "bottom top",
-            onUpdate: (estado) => {
-                const velocidade = 1 + Math.min(Math.abs(estado.getVelocity()) / 400, 4);
-                gsap.to(letreiro, { timeScale: velocidade, duration: 0.2, overwrite: true });
-                gsap.to(letreiro, { timeScale: 1, duration: 1, delay: 0.2 });
-            },
-        });
+    gsap.from(".stack .section-header > *", {
+        ...surgir,
+        y: 50,
+        stagger: 0.12,
+        duration: 1,
+        scrollTrigger: { trigger: ".stack", start: "top 75%" },
+    });
+    gsap.from(".stack-card", {
+        ...surgir,
+        y: 40,
+        stagger: 0.08,
+        duration: 0.8,
+        scrollTrigger: { trigger: ".stack-bento", start: "top 80%" },
     });
 }
 
@@ -439,5 +391,6 @@ function oitavaSecao() {
             duration: 0.9,
             ease: "power4.out",
         }, "-=0.2")
+        .from(".contact-note", { ...surgir, y: 20, duration: 0.6 }, "-=0.5")
         .from(".contact-link", { ...surgir, y: 40, stagger: 0.12, duration: 0.8 }, "-=0.5");
 }
