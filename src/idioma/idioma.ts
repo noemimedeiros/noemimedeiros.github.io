@@ -33,7 +33,7 @@ export function aplicarIdioma(): void {
 
         document.title = "Noemi Medeiros · Full-Stack Developer"
         document.querySelector('meta[name="description"]')
-            ?.setAttribute("content", "Portfolio of Noemi Medeiros, full-stack developer, from design to code.")
+            ?.setAttribute("content", "Portfolio of Noemi Medeiros (Noemi Leandro Medeiros da Nobrega), full-stack developer, from design to code. Creator of IxoyeConnect.")
         // A versão em inglês tem endereço próprio
         document.querySelector('link[rel="canonical"]')?.setAttribute("href", `${ENDERECO}?lang=en`)
     }
