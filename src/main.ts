@@ -2,8 +2,9 @@
 import "./styles/main.css"
 import "./styles/main_responsive.css"
 
-import { projetos } from "./dados/projetos"
-import { perfil, stack } from "./dados/perfil"
+import { projetoNoIdioma, projetos } from "./dados/projetos"
+import { blocoNoIdioma, perfil, stack } from "./dados/perfil"
+import { aplicarIdioma, idioma, iniciarMenuDeIdioma, posicaoAntesDaTroca, rotulos } from "./idioma/idioma"
 import { renderizarIndiceProjetos, renderizarProjetos, renderizarStack } from "./render/projetos"
 import { iniciarCampo } from "./campo/campo"
 import { iniciarForma } from "./forma/forma"
@@ -35,9 +36,13 @@ function renderizarContato(alvo: HTMLElement): void {
     `).join("")
 }
 
-renderizarProjetos(elemento(".projects-track"), projetos)
+// Idioma primeiro: as animações dividem os textos em letras e palavras, então eles já precisam estar trocados
+aplicarIdioma()
+iniciarMenuDeIdioma()
+
+renderizarProjetos(elemento(".projects-track"), projetos.map((projeto) => projetoNoIdioma(projeto, idioma)))
 renderizarIndiceProjetos(elemento(".projects-index"), projetos)
-renderizarStack(elemento(".stack-bento"), stack)
+renderizarStack(elemento(".stack-bento"), stack.map((bloco) => blocoNoIdioma(bloco, idioma)))
 renderizarContato(elemento(".contact-links"))
 elemento(".current-year").textContent = String(new Date().getFullYear())
 
@@ -286,7 +291,7 @@ document.addEventListener("click", (evento) => {
     if (!botao) return
     const aberto = botao.closest(".project")!.classList.toggle("is-aberto")
     botao.setAttribute("aria-expanded", String(aberto))
-    botao.firstChild!.textContent = aberto ? "Ver menos " : "Ver detalhes "
+    botao.firstChild!.textContent = `${aberto ? rotulos.verMenos : rotulos.verDetalhes} `
     botao.querySelector("span")!.textContent = aberto ? "−" : "+"
     // A página ficou mais alta (ou mais baixa): os gatilhos das animações recalculam as posições
     ScrollTrigger.refresh()
@@ -300,6 +305,13 @@ window.addEventListener("scroll", () => {
 
 document.fonts.ready.then(async () => {
     iniciarAnimacoes()
+
+    // Quem acabou de trocar de idioma volta ao mesmo ponto da página
+    const posicao = posicaoAntesDaTroca()
+    if (posicao) {
+        if (rolagem) rolagem.scrollTop(posicao)
+        else window.scrollTo(0, posicao)
+    }
 
     // A forma das iniciais usa a fonte do logo, então ela precisa estar carregada
     if (!poucoMovimento) {

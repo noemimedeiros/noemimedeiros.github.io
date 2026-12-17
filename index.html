@@ -8,6 +8,29 @@
     <meta name="theme-color" content="#0e0e0d">
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <link rel="canonical" href="https://noemimedeiros.github.io/portfolio/">
+    <!-- A mesma página em inglês (?lang=en), para o Google mostrar a versão certa para cada pessoa -->
+    <link rel="alternate" hreflang="pt-BR" href="https://noemimedeiros.github.io/portfolio/">
+    <link rel="alternate" hreflang="en" href="https://noemimedeiros.github.io/portfolio/?lang=en">
+    <link rel="alternate" hreflang="x-default" href="https://noemimedeiros.github.io/portfolio/">
+
+    <!-- Idioma: escolhido no link (?lang=), depois o que a pessoa já escolheu antes, depois o do navegador.
+         Roda antes da página aparecer, para não piscar em português quem vai ver em inglês -->
+    <script>
+        (function () {
+            var pedido = new URLSearchParams(location.search).get("lang")
+            var salvo = null
+            try {
+                if (pedido === "pt" || pedido === "en") localStorage.setItem("idioma", pedido)
+                salvo = localStorage.getItem("idioma")
+            } catch (erro) {}
+            var navegador = (navigator.languages || [navigator.language || ""]).some(function (lingua) {
+                return lingua.toLowerCase().indexOf("pt") === 0
+            })
+            var idioma = pedido === "pt" || pedido === "en" ? pedido : salvo === "pt" || salvo === "en" ? salvo : navegador ? "pt" : "en"
+            document.documentElement.dataset.idioma = idioma
+            if (idioma === "en") document.documentElement.lang = "en"
+        })()
+    </script>
 
     <!-- Card de compartilhamento (LinkedIn, WhatsApp, X). A imagem precisa de endereço completo -->
     <meta property="og:type" content="website">
@@ -54,25 +77,38 @@
     <script type="module" src="/src/main.ts"></script>
 </head>
 <body>
-    <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+    <a class="skip-link" href="#conteudo" data-i18n="pular">Pular para o conteúdo</a>
 
-    <nav class="site-navbar" aria-label="Principal">
-        <a class="navbar-logo" href="#topo" aria-label="Início">
+    <nav class="site-navbar" aria-label="Principal" data-i18n-aria="nav">
+        <a class="navbar-logo" href="#topo" aria-label="Início" data-i18n-aria="inicio">
             <span class="logo-mark">NM</span>
         </a>
         <ul class="navbar-items">
-            <li><a class="nav-link" href="#sobre">Sobre</a></li>
-            <li><a class="nav-link" href="#projetos">Projetos</a></li>
-            <li><a class="nav-link" href="#experiencia">Experiência</a></li>
-            <li><a class="nav-link" href="#processo">Processo</a></li>
+            <li><a class="nav-link" href="#sobre" data-i18n="nav.sobre">Sobre</a></li>
+            <li><a class="nav-link" href="#projetos" data-i18n="nav.projetos">Projetos</a></li>
+            <li><a class="nav-link" href="#experiencia" data-i18n="nav.experiencia">Experiência</a></li>
+            <li><a class="nav-link" href="#processo" data-i18n="nav.processo">Processo</a></li>
         </ul>
-        <a class="btn button-filled" href="#contato">Vamos conversar</a>
+        <div class="navbar-actions">
+            <!-- Idioma: o globo abre a lista; cada opção é um link de verdade (?lang=), que também serve ao Google -->
+            <div class="lang">
+                <button class="lang-button" type="button" aria-expanded="false" aria-controls="lang-menu" aria-label="Idioma: português" data-i18n-aria="idioma">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9M12 3c-2.5 2.6-3.8 5.6-3.8 9s1.3 6.4 3.8 9"/></svg>
+                    <span class="lang-current">PT</span>
+                </button>
+                <ul class="lang-menu" id="lang-menu">
+                    <li><a class="lang-option" href="?lang=pt" hreflang="pt-BR" lang="pt-BR" data-idioma="pt">Português</a></li>
+                    <li><a class="lang-option" href="?lang=en" hreflang="en" lang="en" data-idioma="en">English</a></li>
+                </ul>
+            </div>
+            <a class="btn button-filled" href="#contato" data-i18n="nav.contato">Vamos conversar</a>
+        </div>
     </nav>
 
     <!-- Forma em 3D que acompanha a rolagem, por trás de todo o conteúdo -->
     <canvas class="forma" aria-hidden="true"></canvas>
     <!-- No celular: volta ao topo sem precisar rolar a página inteira -->
-    <a class="back-to-top" href="#topo" aria-label="Voltar ao topo">↑</a>
+    <a class="back-to-top" href="#topo" aria-label="Voltar ao topo" data-i18n-aria="voltar">↑</a>
 
     <!-- Rolagem suave (ScrollSmoother): tudo que rola fica aqui dentro; o que é fixo fica fora -->
     <div id="smooth-wrapper">
@@ -87,23 +123,23 @@
             <div class="hero-content">
                 <p class="eyebrow hero-eyebrow">
                     <span class="status-dot" aria-hidden="true"></span>
-                    Desenvolvedora Full-Stack
+                    <span data-i18n="cargo">Desenvolvedora Full-Stack</span>
                 </p>
-                <h1 class="hero-title">
+                <h1 class="hero-title" data-i18n="hero.titulo">
                     Do <i>design</i> ao código.
                 </h1>
-                <p class="hero-subtitle">
+                <p class="hero-subtitle" data-i18n="hero.subtitulo">
                     Sou Noemi Medeiros. Do banco de dados à interface, desenho o fluxo que leva
                     cada projeto ao resultado, escolhendo com critério o que entra e o que fica de fora.
                 </p>
                 <div class="hero-actions">
-                    <a class="btn button-filled" href="#projetos">Ver projetos</a>
-                    <a class="btn button-outlined" href="#contato">Entrar em contato</a>
+                    <a class="btn button-filled" href="#projetos" data-i18n="hero.projetos">Ver projetos</a>
+                    <a class="btn button-outlined" href="#contato" data-i18n="hero.contato">Entrar em contato</a>
                 </div>
             </div>
 
             <div class="scroll-hint" aria-hidden="true">
-                <span>Role</span>
+                <span data-i18n="role">Role</span>
                 <span class="scroll-line"></span>
             </div>
         </section>
@@ -112,16 +148,16 @@
         <section class="manifesto" id="sobre">
             <div class="about">
                 <figure class="about-photo">
-                    <img src="/img/noemi-sobre.jpg" alt="Foto de Noemi Medeiros" width="800" height="800" loading="lazy" decoding="async">
+                    <img src="/img/noemi-sobre.jpg" alt="Foto de Noemi Medeiros" data-i18n-alt="foto" width="800" height="800" loading="lazy" decoding="async">
                     <figcaption>
                         <strong>Noemi Medeiros</strong>
-                        <span>Bacharel em Ciência da Computação</span>
-                        <small>Pós-graduanda em Arquitetura de Software · PUC-PR</small>
+                        <span data-i18n="formacao">Bacharel em Ciência da Computação</span>
+                        <small data-i18n="pos">Pós-graduanda em Arquitetura de Software · PUC-PR</small>
                     </figcaption>
                 </figure>
                 <div class="about-content">
-                    <p class="eyebrow">Sobre mim</p>
-                    <p class="manifesto-text">
+                    <p class="eyebrow" data-i18n="sobre.rotulo">Sobre mim</p>
+                    <p class="manifesto-text" data-i18n="sobre.texto">
                         Antes da primeira linha de código, eu penso em quem vai usar, em quem vai manter
                         e em como o sistema vai crescer. Para mim, <i>design</i> não é a camada final:
                         é a decisão que evita o retrabalho de amanhã.
@@ -132,15 +168,15 @@
             <div class="numbers">
                 <div class="number">
                     <strong><span class="counter" data-valor="4">0</span><sup>+</sup></strong>
-                    <span>anos desenvolvendo software</span>
+                    <span data-i18n="numero.anos">anos desenvolvendo software</span>
                 </div>
                 <div class="number">
                     <strong><span class="counter" data-valor="4">0</span></strong>
-                    <span>sistemas de gestão pública desenvolvidos</span>
+                    <span data-i18n="numero.sistemas">sistemas de gestão pública desenvolvidos</span>
                 </div>
                 <div class="number">
                     <strong><span class="counter" data-valor="3">0</span></strong>
-                    <span>projetos idealizados do zero, do banco à tela</span>
+                    <span data-i18n="numero.projetos">projetos idealizados do zero, do banco à tela</span>
                 </div>
             </div>
         </section>
@@ -148,16 +184,16 @@
         <!-- Terceira seção -->
         <section class="projects" id="projetos">
             <div class="section-header projects-header">
-                <p class="eyebrow">Projetos</p>
-                <h2 class="section-title">Do papel ao <i>produto.</i></h2>
-                <p class="section-subtitle">
+                <p class="eyebrow" data-i18n="projetos.rotulo">Projetos</p>
+                <h2 class="section-title" data-i18n="projetos.titulo">Do papel ao <i>produto.</i></h2>
+                <p class="section-subtitle" data-i18n="projetos.subtitulo">
                     Todos foram pensados por inteiro: requisitos, banco de dados, back-end,
                     front-end e experiência.
                 </p>
             </div>
             <div class="projects-pin">
                 <!-- Índice dos projetos: mostra quantos são, em qual está e leva direto a qualquer um -->
-                <nav class="projects-index" aria-label="Lista de projetos"></nav>
+                <nav class="projects-index" aria-label="Lista de projetos" data-i18n-aria="projetos.lista"></nav>
                 <div class="projects-track"></div>
             </div>
         </section>
@@ -165,9 +201,9 @@
         <!-- Quarta seção -->
         <section class="experience" id="experiencia">
             <div class="section-header">
-                <p class="eyebrow">Trajetória</p>
-                <h2 class="section-title"><i>Experiência</i> profissional.</h2>
-                <p class="section-subtitle">
+                <p class="eyebrow" data-i18n="experiencia.rotulo">Trajetória</p>
+                <h2 class="section-title" data-i18n="experiencia.titulo"><i>Experiência</i> profissional.</h2>
+                <p class="section-subtitle" data-i18n="experiencia.subtitulo">
                     Quase quatro anos nos sistemas de gestão pública da
                     <a class="inline-link" href="https://prestcontas.com.br" target="_blank" rel="noopener">PrestContas</a>:
                     primeiro na própria empresa, depois na Insight Technology GPC, a empresa de software do grupo.
@@ -177,22 +213,22 @@
                 <ol class="roles">
                     <li class="role">
                         <span class="role-period">2023 — 2025</span>
-                        <strong>Desenvolvedora Full-Stack</strong>
-                        <span>Insight Technology GPC · efetivada em 2024</span>
+                        <strong data-i18n="cargo">Desenvolvedora Full-Stack</strong>
+                        <span data-i18n="cargo.insight">Insight Technology GPC · efetivada em 2024</span>
                     </li>
                     <li class="role">
                         <span class="role-period">2023</span>
-                        <strong>Monitora bolsista</strong>
-                        <span>Engenharia de Software 1 · dois semestres, 370 horas</span>
+                        <strong data-i18n="cargo.monitora">Monitora bolsista</strong>
+                        <span data-i18n="cargo.monitoria">Engenharia de Software 1 · dois semestres, 370 horas</span>
                     </li>
                     <li class="role">
                         <span class="role-period">2022 — 2023</span>
-                        <strong>Estagiária em Desenvolvimento</strong>
+                        <strong data-i18n="cargo.estagio">Estagiária em Desenvolvimento</strong>
                         <span>PrestContas</span>
                     </li>
                     <li class="role">
                         <span class="role-period">2022 — 2023</span>
-                        <strong>Desenvolvedora autônoma</strong>
+                        <strong data-i18n="cargo.autonoma">Desenvolvedora autônoma</strong>
                         <span>PrestContas</span>
                     </li>
                 </ol>
@@ -205,10 +241,10 @@
                         <span class="redacted r-2"></span>
                         <span class="redacted r-3"></span>
                         <span class="redacted r-4"></span>
-                        <span class="confidential-tag">Confidencial</span>
+                        <span class="confidential-tag" data-i18n="confidencial">Confidencial</span>
                     </div>
                     <h3>Sisconvênios</h3>
-                    <p>Gestão de convênios públicos, do cadastro à prestação de contas.</p>
+                    <p data-i18n="sistema.convenios">Gestão de convênios públicos, do cadastro à prestação de contas.</p>
                 </article>
                 <article class="system-card">
                     <div class="confidential" aria-hidden="true">
@@ -216,23 +252,23 @@
                         <span class="redacted r-1"></span>
                         <span class="redacted r-4"></span>
                         <span class="redacted r-3"></span>
-                        <span class="confidential-tag">Confidencial</span>
+                        <span class="confidential-tag" data-i18n="confidencial">Confidencial</span>
                     </div>
-                    <h3>Sistombamento</h3>
-                    <p>Controle de tombamento e patrimônio público.</p>
+                    <h3>Tombamento</h3>
+                    <p data-i18n="sistema.tombamento">Controle de tombamento e patrimônio público.</p>
                 </article>
-                <p class="systems-more">Também trabalhei no <strong>Sispesquisas</strong> e no <strong>Siseventos</strong>.</p>
+                <p class="systems-more" data-i18n="sistema.outros">Também trabalhei no <strong>Sispesquisas</strong>.</p>
 
                 <ul class="skills">
-                    <li class="skill"><strong>Módulos novos</strong><span>Funcionalidades criadas do zero e integradas a sistemas que já existiam.</span></li>
-                    <li class="skill"><strong>CRUDs e APIs</strong><span>Telas de cadastro, consulta e integração entre sistemas.</span></li>
-                    <li class="skill"><strong>Banco de dados</strong><span>Tabelas, functions, procedures e eventos no MySQL.</span></li>
-                    <li class="skill"><strong>Requisitos</strong><span>Levantamento e escrita de requisitos com as áreas de negócio, com diagramas UML.</span></li>
-                    <li class="skill"><strong>Legado e refatoração</strong><span>Manutenção de código antigo, deixando mais fácil de mexer depois.</span></li>
-                    <li class="skill"><strong>Responsividade</strong><span>Telas que funcionam no celular, no tablet e no computador.</span></li>
-                    <li class="skill"><strong>Arquitetura</strong><span>Definição e evolução da arquitetura dos sistemas.</span></li>
-                    <li class="skill"><strong>Ambientes</strong><span>Linux, Docker Compose e Poetry, do desenvolvimento ao deploy.</span></li>
-                    <li class="skill"><strong>Mentoria</strong><span>Orientação dos estagiários no dia a dia do time.</span></li>
+                    <li class="skill" data-i18n="habilidade.1"><strong>Módulos novos</strong><span>Funcionalidades criadas do zero e integradas a sistemas que já existiam.</span></li>
+                    <li class="skill" data-i18n="habilidade.2"><strong>CRUDs e APIs</strong><span>Telas de cadastro, consulta e integração entre sistemas.</span></li>
+                    <li class="skill" data-i18n="habilidade.3"><strong>Banco de dados</strong><span>Tabelas, functions, procedures e eventos no MySQL.</span></li>
+                    <li class="skill" data-i18n="habilidade.4"><strong>Requisitos</strong><span>Levantamento e escrita de requisitos com as áreas de negócio, com diagramas UML.</span></li>
+                    <li class="skill" data-i18n="habilidade.5"><strong>Legado e refatoração</strong><span>Manutenção de código antigo, deixando mais fácil de mexer depois.</span></li>
+                    <li class="skill" data-i18n="habilidade.6"><strong>Responsividade</strong><span>Telas que funcionam no celular, no tablet e no computador.</span></li>
+                    <li class="skill" data-i18n="habilidade.7"><strong>Arquitetura</strong><span>Definição e evolução da arquitetura dos sistemas.</span></li>
+                    <li class="skill" data-i18n="habilidade.8"><strong>Ambientes</strong><span>Linux, Docker Compose e Poetry, do desenvolvimento ao deploy.</span></li>
+                    <li class="skill" data-i18n="habilidade.9"><strong>Mentoria</strong><span>Orientação dos estagiários no dia a dia do time.</span></li>
                 </ul>
             </div>
         </section>
@@ -241,37 +277,37 @@
         <!-- Quinta seção -->
         <section class="process" id="processo">
             <div class="section-header">
-                <p class="eyebrow">Processo</p>
-                <h2 class="section-title">Como eu <i>trabalho.</i></h2>
-                <p class="section-subtitle">Com Scrum ou Kanban, o caminho é parecido.</p>
+                <p class="eyebrow" data-i18n="processo.rotulo">Processo</p>
+                <h2 class="section-title" data-i18n="processo.titulo">Como eu <i>trabalho.</i></h2>
+                <p class="section-subtitle" data-i18n="processo.subtitulo">Com Scrum ou Kanban, o caminho é parecido.</p>
             </div>
             <div class="steps">
                 <div class="step">
                     <div class="step-icon">1</div>
                     <div class="step-content">
-                        <h3 class="step-title">Entender</h3>
-                        <p class="step-description">Requisitos, regras de negócio e quem vai usar.</p>
+                        <h3 class="step-title" data-i18n="passo.1">Entender</h3>
+                        <p class="step-description" data-i18n="passo.1.texto">Requisitos, regras de negócio e quem vai usar.</p>
                     </div>
                 </div>
                 <div class="step">
                     <div class="step-icon">2</div>
                     <div class="step-content">
-                        <h3 class="step-title">Prototipar</h3>
-                        <p class="step-description">Fluxos no Figma que levam o usuário à ação certa, sem que ele precise pensar.</p>
+                        <h3 class="step-title" data-i18n="passo.2">Prototipar</h3>
+                        <p class="step-description" data-i18n="passo.2.texto">Fluxos no Figma que levam o usuário à ação certa, sem que ele precise pensar.</p>
                     </div>
                 </div>
                 <div class="step">
                     <div class="step-icon">3</div>
                     <div class="step-content">
-                        <h3 class="step-title">Construir</h3>
-                        <p class="step-description">Banco, back e front com tecnologias escolhidas pelo trabalho e pelo prazo.</p>
+                        <h3 class="step-title" data-i18n="passo.3">Construir</h3>
+                        <p class="step-description" data-i18n="passo.3.texto">Banco, back e front com tecnologias escolhidas pelo trabalho e pelo prazo.</p>
                     </div>
                 </div>
                 <div class="step">
                     <div class="step-icon">4</div>
                     <div class="step-content">
-                        <h3 class="step-title">Cuidar</h3>
-                        <p class="step-description">Refatorar, medir e evitar o problema antes que ele chegue.</p>
+                        <h3 class="step-title" data-i18n="passo.4">Cuidar</h3>
+                        <p class="step-description" data-i18n="passo.4.texto">Refatorar, medir e evitar o problema antes que ele chegue.</p>
                     </div>
                 </div>
             </div>
@@ -280,8 +316,8 @@
         <!-- Sexta seção -->
         <section class="stack" id="tecnologias" aria-labelledby="stack-titulo">
             <div class="section-header">
-                <p class="eyebrow">Tecnologias</p>
-                <h2 class="section-title" id="stack-titulo">Uma stack <i>inteira</i>, do banco à tela.</h2>
+                <p class="eyebrow" data-i18n="stack.rotulo">Tecnologias</p>
+                <h2 class="section-title" id="stack-titulo" data-i18n="stack.titulo">Uma stack <i>inteira</i>, do banco à tela.</h2>
             </div>
             <!-- Grade em blocos: a stack do dia a dia em destaque, depois cada área e o que estou explorando -->
             <div class="stack-bento"></div>
@@ -289,11 +325,11 @@
 
         <!-- Sétima seção -->
         <section class="contact" id="contato">
-            <p class="eyebrow">Contato</p>
-            <h2 class="contact-title">Vamos <i>conversar</i> sobre o seu projeto?</h2>
+            <p class="eyebrow" data-i18n="contato.rotulo">Contato</p>
+            <h2 class="contact-title" data-i18n="contato.titulo">Vamos <i>conversar</i> sobre o seu projeto?</h2>
             <p class="contact-note">
                 <span class="status-dot" aria-hidden="true"></span>
-                Aberta a vagas remotas, no Brasil e no exterior · Inglês profissional
+                <span data-i18n="contato.nota">Aberta a vagas remotas, no Brasil e no exterior · Inglês profissional</span>
             </p>
             <div class="contact-links"></div>
         </section>
@@ -303,7 +339,7 @@
         <span>© <span class="current-year"></span> Noemi Medeiros</span>
         <a class="footer-link project-repo" href="https://github.com/noemimedeiros/portfolio" target="_blank" rel="noopener">
             <svg class="icon-github" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg>
-            <span>Feito com TypeScript, GSAP e um pouco de Rust.</span>
+            <span data-i18n="rodape">Feito com TypeScript, GSAP e um pouco de Rust.</span>
         </a>
     </footer>
 

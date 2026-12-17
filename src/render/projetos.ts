@@ -1,6 +1,7 @@
-// Monta a vitrine de projetos e a trajetória a partir dos dados.
+// Monta a vitrine de projetos e as tecnologias a partir dos dados.
 
 import type { BlocoStack } from "../dados/perfil"
+import { rotulos } from "../idioma/idioma"
 import type { Imagem, Link, Projeto } from "../dados/projetos"
 
 // Os caminhos dos dados começam em /img. No GitHub Pages o site fica em /portfolio/
@@ -100,17 +101,17 @@ export function renderizarProjetos(alvo: HTMLElement, projetos: Projeto[]): void
                 <p class="project-summary">${projeto.resumo}</p>
                 <!-- No celular os detalhes ficam fechados atrás de um botão, para o card não ficar enorme -->
                 <button class="project-toggle" type="button" aria-expanded="false" aria-controls="detalhes-${projeto.id}">
-                    Ver detalhes <span aria-hidden="true">+</span>
+                    ${rotulos.verDetalhes} <span aria-hidden="true">+</span>
                 </button>
                 <div class="project-more" id="detalhes-${projeto.id}">
                     <ul class="project-highlights${projeto.status ? " has-status" : ""}">${lista(projeto.destaques, "highlight")}</ul>
                     <div class="project-tags">
                         <div>
-                            <small>Meu papel</small>
+                            <small>${rotulos.meuPapel}</small>
                             <ul>${lista(projeto.papel, "tag tag-role")}</ul>
                         </div>
                         <div>
-                            <small>Stack</small>
+                            <small>${rotulos.stack}</small>
                             <ul>${lista(projeto.stack, "tag")}</ul>
                         </div>
                     </div>

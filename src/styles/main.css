@@ -286,6 +286,107 @@ i{
     }
 }
 
+/* Idioma e "Vamos conversar" juntos, à direita */
+.navbar-actions{
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+/* Seletor de idioma: globo com a sigla; a lista abre logo abaixo */
+.lang{
+    position: relative;
+}
+.lang-button{
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    height: 40px;
+    padding-inline: 0.75rem;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--rounded-pill);
+    background: none;
+    font: inherit;
+    font-size: 0.8rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    color: var(--title-color);
+    cursor: pointer;
+    transition: border-color 0.3s ease, color 0.3s ease;
+
+    svg{
+        width: 16px;
+        height: 16px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.5;
+    }
+    &:hover,
+    &[aria-expanded="true"]{
+        border-color: var(--primary-color);
+        color: var(--primary-color);
+    }
+}
+.lang-menu{
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 0;
+    min-width: 150px;
+    padding: 0.4rem;
+    list-style: none;
+    border: 1px solid var(--border-strong);
+    border-radius: 16px;
+    background-color: rgb(20 20 19 / 95%);
+    backdrop-filter: blur(16px);
+    box-shadow: var(--box-shadow-1);
+
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-6px);
+    transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s;
+
+    .lang.is-aberto &{
+        opacity: 1;
+        visibility: visible;
+        transform: none;
+    }
+}
+.lang-option{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.6rem 0.8rem;
+    border-radius: 10px;
+    font-size: 0.9rem;
+    color: var(--text-color);
+    transition: background-color 0.2s ease, color 0.2s ease;
+
+    &:hover,
+    &:focus-visible{
+        background-color: rgb(244 241 234 / 6%);
+        color: var(--title-color);
+    }
+    /* O idioma atual ganha a cor de destaque e um ✓ */
+    &[aria-current="true"]{
+        color: var(--primary-color);
+
+        &::after{
+            content: "✓";
+        }
+    }
+}
+
+/* Quem vai ver em inglês não vê o português piscar; se algo falhar, a página aparece mesmo assim */
+html[data-idioma="en"]:not(.idioma-pronto) body{
+    animation: aparecer-sem-traducao 0s 1.5s forwards;
+    opacity: 0;
+}
+@keyframes aparecer-sem-traducao{
+    to{
+        opacity: 1;
+    }
+}
+
 .navbar-logo{
     position: relative;
     display: block;

@@ -237,61 +237,22 @@ const ciclo: Gerador = (sorteio) => {
     return pontos
 }
 
-// Contorno de um balão: retângulo de cantos bem arredondados (superelipse)
-function contornoBalao(angulo: number, largura: number, altura: number): [number, number] {
-    const cosseno = Math.cos(angulo)
-    const seno = Math.sin(angulo)
-    return [
-        (largura / 2) * Math.sign(cosseno) * Math.pow(Math.abs(cosseno), 0.5),
-        (altura / 2) * Math.sign(seno) * Math.pow(Math.abs(seno), 0.5),
-    ]
-}
-
-// Contato: dois balões de conversa em profundidades diferentes,
-// um digitando (os três pontinhos) e o outro respondendo
-const conversa: Gerador = (sorteio) => {
+// Contato: duas vozes conversando. Ondas soltas de ponta a ponta da tela, na faixa vazia
+// embaixo dos botões, longe do texto. Cada ponto pertence a uma onda (pelo índice); o desenho
+// faz elas ondularem. A primeira (lilás, na frente) e a segunda (clara, atrás) se respondem,
+// e uma terceira, bem fraca, fica de fundo.
+const VOZES = [
+    { z: 0.9, frequencia: 5.2, velocidade: 1.1, fase: 0, altura: 0.075 },
+    { z: -0.25, frequencia: 4.1, velocidade: -0.8, fase: 2.1, altura: 0.06 },
+    { z: -1.2, frequencia: 7.3, velocidade: 0.55, fase: 4.2, altura: 0.035 },
+]
+const ondas: Gerador = (sorteio) => {
     const pontos = novaForma()
-    const primeiro = { x: -0.42, y: 0.28, z: 0.3, largura: 1.35, altura: 0.78 }
-    const segundo = { x: 0.48, y: -0.38, z: -0.3, largura: 1.15, altura: 0.62 }
-
     for (let i = 0; i < QUANTIDADE; i++) {
-        const tipo = sorteio()
-        const espessura = (sorteio() - 0.5) * 0.06
-        let ponto: [number, number, number]
-
-        if (tipo < 0.34) {
-            const [x, y] = contornoBalao(sorteio() * Math.PI * 2, primeiro.largura, primeiro.altura)
-            ponto = [primeiro.x + x, primeiro.y + y, primeiro.z + espessura]
-        } else if (tipo < 0.6) {
-            const [x, y] = contornoBalao(sorteio() * Math.PI * 2, segundo.largura, segundo.altura)
-            ponto = [segundo.x + x, segundo.y + y, segundo.z + espessura]
-        } else if (tipo < 0.66) {
-            // Rabinho do primeiro balão, para baixo e à esquerda
-            const t = sorteio()
-            const base = primeiro.y - primeiro.altura / 2 + 0.04
-            ponto = sorteio() < 0.5
-                ? [primeiro.x - 0.32 - t * 0.22, base - t * 0.26, primeiro.z + espessura]
-                : [primeiro.x - 0.54 + t * 0.4, base - 0.26 + t * 0.26, primeiro.z + espessura]
-        } else if (tipo < 0.72) {
-            // Rabinho do segundo balão, para baixo e à direita
-            const t = sorteio()
-            const base = segundo.y - segundo.altura / 2 + 0.04
-            ponto = sorteio() < 0.5
-                ? [segundo.x + 0.3 + t * 0.2, base - t * 0.24, segundo.z + espessura]
-                : [segundo.x + 0.5 - t * 0.36, base - 0.24 + t * 0.24, segundo.z + espessura]
-        } else if (tipo < 0.88) {
-            // Três pontinhos de "digitando..."
-            const bolinha = Math.floor(sorteio() * 3)
-            const angulo = sorteio() * Math.PI * 2
-            const raio = Math.sqrt(sorteio()) * 0.08
-            ponto = [primeiro.x - 0.28 + bolinha * 0.28 + Math.cos(angulo) * raio, primeiro.y + Math.sin(angulo) * raio, primeiro.z]
-        } else {
-            // Duas linhas de texto na resposta
-            const linha = sorteio() < 0.5 ? 0 : 1
-            const tamanho = linha === 0 ? 0.7 : 0.45
-            ponto = [segundo.x - 0.36 + sorteio() * tamanho, segundo.y + 0.1 - linha * 0.2, segundo.z]
-        }
-        pontos.set(ponto, i * 3)
+        const voz = VOZES[i % VOZES.length]
+        // Um pouco de espessura: uma faixa de poeira, não uma linha sólida
+        const espessura = (sorteio() + sorteio() - 1) * 0.02
+        pontos.set([sorteio() * 2.1 - 1.05, espessura, voz.z], i * 3)
     }
     return pontos
 }
@@ -299,7 +260,9 @@ const conversa: Gerador = (sorteio) => {
 // Na troca de seção a forma balança até um quarto de volta e volta, tombando de leve
 // (antes dava uma volta inteira, o que era demais)
 // Quanto tempo (s) uma forma leva para virar a próxima
-const DURACAO_DA_TROCA = 1
+const DURACAO_DA_TROCA = 1.8
+// Exceção: a entrada na linha do tempo dos projetos é rápida, para já estar pronta ao rolar os cards
+const DURACAO_ATE_A_LINHA = 1
 const GIRO_DA_TROCA = Math.PI * 0.5
 const TOMBO_DA_TROCA = 0.2
 
@@ -312,7 +275,7 @@ const PARADAS: Parada[] = [
     { seletor: "#experiencia", forma: cubos, x: 0.8, y: 0.4, escala: 0.5, opacidade: 0.75, opacidadeCelular: 0, giro: 0.6, inclinar: 0.4, rodar: 1 },
     { seletor: "#processo", forma: ciclo, x: 0.76, y: 0.25, escala: 0.5, opacidade: 0.9, opacidadeCelular: 0, giro: 0, inclinar: 0.7, rodar: 0 },
     { seletor: ".stack", forma: estrelas, ancora: true, semVolta: true, x: 0.5, y: 0.5, escala: 1, opacidade: 0.9, opacidadeCelular: 0, giro: 0, inclinar: 0, rodar: 0 },
-    { seletor: "#contato", forma: conversa, x: 0.5, y: 0.42, escala: 0.8, opacidade: 0.7, opacidadeCelular: 0, giro: -0.2, inclinar: 0.12, rodar: 0 },
+    { seletor: "#contato", forma: ondas, semVolta: true, x: 0.5, y: 0.83, escala: 1, opacidade: 0.55, opacidadeCelular: 0, giro: 0, inclinar: 0, rodar: 0 },
 ]
 // O que muda de uma parada para outra, além dos pontos
 interface Ajustes {
@@ -331,6 +294,8 @@ interface Ajustes {
     estrelas: number
     // Quanto do fluxo do ciclo (pontos correndo pelo anel) está ligado
     fluxo: number
+    // Quanto das ondas do contato está ligado
+    vozes: number
 }
 
 function ajustesDaParada(indice: number): Ajustes {
@@ -342,6 +307,7 @@ function ajustesDaParada(indice: number): Ajustes {
         linha: forma === linha ? 1 : 0,
         estrelas: forma === estrelas ? 1 : 0,
         fluxo: forma === ciclo ? 1 : 0,
+        vozes: forma === ondas ? 1 : 0,
     }
 }
 
@@ -438,7 +404,8 @@ export function iniciarForma(canvas: HTMLCanvasElement, opcoes: OpcoesForma): vo
         // Perto das tecnologias (estrelas) a forma só se transforma, sem balançar
         volta = PARADAS[novo].semVolta || PARADAS[alvoAnterior].semVolta ? 0 : 1
         troca.progresso = 0
-        gsap.to(troca, { progresso: 1, duration: DURACAO_DA_TROCA, ease: "none", overwrite: true })
+        const duracao = PARADAS[novo].forma === linha ? DURACAO_ATE_A_LINHA : DURACAO_DA_TROCA
+        gsap.to(troca, { progresso: 1, duration: duracao, ease: "none", overwrite: true })
     }
 
     // Seção atual = quantas seções já passaram do ponto de troca
@@ -498,15 +465,16 @@ export function iniciarForma(canvas: HTMLCanvasElement, opcoes: OpcoesForma): vo
         giroContinuo = (giroContinuo + dt * 0.35 * rodar) % (Math.PI * 2)
         // O caminho das estrelas só anda enquanto elas estão na tela, então começa do zero, sem salto
         deriva += dt * ajustes.estrelas
-        // As estrelas não balançam: ficam paradas, só brilhando
-        const parado = 1 - ajustes.estrelas
+        // As estrelas e as ondas não balançam: ficam de frente, chapadas na tela
+        const chapado = Math.min(ajustes.estrelas + ajustes.vozes, 1)
+        const parado = 1 - chapado
         const balanco = Math.sin(tempo * 0.6) * 0.22 * (1 - rodar) * parado
 
         // Na troca de seção a forma balança um pouco: muda de direção enquanto rola
         // As estrelas ficam paradas no céu: o mouse não inclina nem empurra elas
         const seguirMouse = 1 - ajustes.estrelas
         // A linha do tempo dos projetos também não vira com o mouse: fica sempre reta atrás dos cards
-        const virarComMouse = seguirMouse * (1 - ajustes.linha)
+        const virarComMouse = seguirMouse * (1 - ajustes.linha) * (1 - ajustes.vozes)
         inclinacao.x += (mouse.inclinacaoY * 0.45 * virarComMouse - inclinacao.x) * 0.05
         inclinacao.y += (mouse.inclinacaoX * 0.6 * virarComMouse - inclinacao.y) * 0.05
         const giroY = ajustes.giro + giroContinuo * rodar + balanco + Math.sin(andamento * Math.PI) * GIRO_DA_TROCA * volta + inclinacao.y
@@ -549,6 +517,13 @@ export function iniciarForma(canvas: HTMLCanvasElement, opcoes: OpcoesForma): vo
                 y += Math.sin(tempo * 0.4 + estrela) * 0.015 * ajustes.estrelas
             }
 
+            // As vozes ondulam, cada uma no seu ritmo; mais altas no meio, mais baixas nas bordas
+            if (ajustes.vozes > 0) {
+                const voz = VOZES[i % VOZES.length]
+                const meio = 0.35 + 0.65 * Math.cos(Math.min(Math.abs(x), 1) * Math.PI / 2)
+                y += Math.sin(x * voz.frequencia - tempo * voz.velocidade + voz.fase) * voz.altura * meio * ajustes.vozes
+            }
+
             // O ciclo corre: os pontos do anel andam em volta dele (os nós das etapas ficam)
             if (ajustes.fluxo > 0 && i % 4 !== 0) {
                 const passo = tempo * 0.35 * ajustes.fluxo
@@ -569,11 +544,11 @@ export function iniciarForma(canvas: HTMLCanvasElement, opcoes: OpcoesForma): vo
             z = z2
 
             // As estrelas ficam chapadas na tela, sem profundidade
-            const perspectiva = misturar(CAMERA / (CAMERA - z), 1, ajustes.estrelas)
-            // As estrelas vão de uma borda à outra da página, seja qual for o tamanho da tela...
-            const larguraX = misturar(raio, largura * 0.49, ajustes.estrelas)
+            const perspectiva = misturar(CAMERA / (CAMERA - z), 1, chapado)
+            // As estrelas (e as ondas) vão de uma borda à outra da página, seja qual for o tamanho da tela...
+            const larguraX = misturar(raio, largura * 0.49, chapado)
             // ...e de cima a baixo da tela
-            const alturaY = misturar(raio, altura * 0.5, ajustes.estrelas)
+            const alturaY = misturar(raio, altura * 0.5, chapado)
             let telaX = centroX + x * perspectiva * larguraX
             let telaY = centroY - y * perspectiva * alturaY
 
