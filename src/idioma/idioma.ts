@@ -14,7 +14,7 @@ const textosDaInterface = {
 }
 export const rotulos = textosDaInterface[idioma]
 
-const ENDERECO = "https://noemimedeiros.github.io/portfolio/"
+const ENDERECO = "https://noemimedeiros.github.io/"
 
 export function aplicarIdioma(): void {
     if (idioma === "en") {

@@ -4,7 +4,7 @@ import type { BlocoStack } from "../dados/perfil"
 import { rotulos } from "../idioma/idioma"
 import type { Imagem, Link, Projeto } from "../dados/projetos"
 
-// Os caminhos dos dados começam em /img. No GitHub Pages o site fica em /portfolio/
+// Os caminhos dos dados começam em /img; o BASE_URL do Vite entra na frente
 function caminho(src: string): string {
     return import.meta.env.BASE_URL + src.replace(/^\//, "")
 }
@@ -64,7 +64,7 @@ function visualImagens(imagens: Imagem[], nome: string): string {
     `
 }
 
-// Links de fora (https://...) ficam como estão; os do próprio portfólio ganham o /portfolio/
+// Links de fora (https://...) ficam como estão; os do próprio portfólio ganham o BASE_URL
 function endereco(href: string): string {
     return href.startsWith("http") ? href : caminho(href)
 }

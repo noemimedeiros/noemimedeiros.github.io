@@ -1,8 +1,8 @@
 import { defineConfig } from "vite";
 
 export default defineConfig({
-    // GitHub Pages publica em noemimedeiros.github.io/portfolio/
-    base: "/portfolio/",
+    // Repositório de usuário (noemimedeiros.github.io): o GitHub Pages publica na raiz do endereço
+    base: "/",
 
     server: {
         port: 5173,
