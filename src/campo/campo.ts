@@ -21,6 +21,8 @@ interface ModuloCampo {
 
 // O glob devolve um objeto vazio se a pasta pkg ainda não existir,
 // então o build não quebra para quem ainda não tem Rust instalado.
+import { aparelhoFraco, criarLimitador, escalaDoCanvas } from "../desempenho"
+
 const modulos = import.meta.glob<ModuloCampo>("./pkg/campo.js")
 
 const LONGE = -99999
@@ -42,7 +44,9 @@ export async function iniciarCampo(canvas: HTMLCanvasElement, opcoes: OpcoesCamp
     const contexto = canvas.getContext("2d")
     if (!contexto) return false
 
-    const espacamento = opcoes.espacamento ?? 22
+    // No aparelho fraco as partículas ficam mais espaçadas: cerca de metade delas
+    const espacamento = opcoes.espacamento ?? (aparelhoFraco ? 32 : 22)
+    const pular = criarLimitador()
     const camposPorParticula = modulo.Campo.campos()
 
     let largura = 0
@@ -51,11 +55,13 @@ export async function iniciarCampo(canvas: HTMLCanvasElement, opcoes: OpcoesCamp
 
     const mouse = { x: LONGE, y: LONGE }
     let dispersao = 0
+    // Opacidade do campo agora; segue a desejada aos poucos, para nunca sumir ou surgir de uma vez
+    let opacidadeAtual = 1
     let visivel = true
     let ultimoQuadro = performance.now()
 
     function redimensionar(): void {
-        const escala = Math.min(window.devicePixelRatio || 1, 2)
+        const escala = escalaDoCanvas()
         largura = canvas.clientWidth
         altura = canvas.clientHeight
         canvas.width = Math.round(largura * escala)
@@ -68,17 +74,29 @@ export async function iniciarCampo(canvas: HTMLCanvasElement, opcoes: OpcoesCamp
 
     function desenhar(agora: number): void {
         requestAnimationFrame(desenhar)
-        if (!visivel || !campo) return
+        if (!visivel || !campo || pular()) return
 
         const dt = (agora - ultimoQuadro) / 1000
         ultimoQuadro = agora
-        campo.atualizar(dt, mouse.x, mouse.y, dispersao)
+
+        // Quanto do topo já saiu da tela, pela posição que a pessoa vê (com a rolagem suave,
+        // o scrollY chega ao destino antes da página, e o campo sumia adiantado)
+        dispersao = Math.min(Math.max(-canvas.getBoundingClientRect().top / (altura || 1), 0), 1)
+        // As partículas ficam no lugar ao sair e ao voltar: só a opacidade muda (sem espalhar,
+        // que agitava e acendia o campo inteiro no meio da rolagem)
+        campo.atualizar(dt, mouse.x, mouse.y, 0)
+
+        // Some devagar enquanto o topo sai (começa lento, acelera no meio e termina lento) e volta
+        // do mesmo jeito; o acompanhamento suaviza qualquer salto da rolagem
+        const desejada = 1 - dispersao * dispersao * (3 - 2 * dispersao)
+        opacidadeAtual += (desejada - opacidadeAtual) * Math.min(dt * 5, 1)
 
         // A visão é recriada a cada quadro porque a memória do wasm pode crescer
         const dados = new Float32Array(memory.buffer, campo.ponteiro(), campo.quantidade() * camposPorParticula)
 
         contexto!.clearRect(0, 0, largura, altura)
-        const opacidadeGeral = 1 - dispersao * 0.85
+        const opacidadeGeral = opacidadeAtual
+        if (opacidadeGeral < 0.005) return
 
         for (let nivel = 0; nivel < NIVEIS; nivel++) {
             const minimo = nivel / NIVEIS
@@ -88,7 +106,10 @@ export async function iniciarCampo(canvas: HTMLCanvasElement, opcoes: OpcoesCamp
 
             for (let i = 0; i < dados.length; i += camposPorParticula) {
                 const brilho = dados[i + 4]
-                if (brilho < minimo || brilho >= maximo) continue
+                // O último nível inclui o brilho máximo (1): as partículas mais rápidas, no meio da
+                // rolagem, têm brilho 1 e antes ficavam de fora de todos os níveis, sumindo de uma vez
+                const noNivel = nivel === NIVEIS - 1 ? brilho >= minimo : brilho >= minimo && brilho < maximo
+                if (!noNivel) continue
                 const tamanho = 1.2 + brilho * 1.6
                 contexto!.fillRect(dados[i], dados[i + 1], tamanho, tamanho)
             }
@@ -115,9 +136,6 @@ export async function iniciarCampo(canvas: HTMLCanvasElement, opcoes: OpcoesCamp
         ultimoQuadro = performance.now()
     }).observe(canvas)
 
-    window.addEventListener("scroll", () => {
-        dispersao = Math.min(window.scrollY / (altura || 1), 1)
-    }, { passive: true })
 
     canvas.classList.add("is-ready")
     requestAnimationFrame(desenhar)

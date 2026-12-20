@@ -2,12 +2,14 @@
 import gsap from "gsap";
 import SplitText from "gsap/SplitText";
 import ScrollTrigger from "gsap/ScrollTrigger";
+import { aparelhoFraco } from "./desempenho";
 
 gsap.registerPlugin(SplitText, ScrollTrigger);
 
 const surgir = {
     opacity: 0,
-    filter: "blur(12px)",
+    // Desfoque animado pesa: no aparelho fraco o texto só aparece, sem desfocar
+    filter: aparelhoFraco ? "none" : "blur(12px)",
     ease: "power3.inOut",
 };
 

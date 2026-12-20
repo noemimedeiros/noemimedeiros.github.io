@@ -6,6 +6,8 @@ import { ScrollTrigger } from "gsap/ScrollTrigger"
 
 gsap.registerPlugin(ScrollTrigger)
 
+import { criarLimitador, escalaDoCanvas } from "../desempenho"
+
 const QUANTIDADE = 1400
 // Distância da câmera: quanto menor, mais forte a perspectiva
 const CAMERA = 3.4
@@ -158,7 +160,7 @@ const telas: Gerador = (sorteio) => {
 const linha: Gerador = (sorteio) => {
     const pontos = novaForma()
     // Metade do comprimento: só o bastante para cruzar a tela, assim os pontos ficam densos
-    const comprimento = 2.9
+    const comprimento = 3.4
     for (let i = 0; i < QUANTIDADE; i++) {
         let x: number
         let y: number
@@ -268,12 +270,12 @@ const TOMBO_DA_TROCA = 0.2
 
 const PARADAS: Parada[] = [
     { seletor: "#topo", forma: esfera, x: 0.5, y: 0.5, escala: 1, opacidade: 0.85, opacidadeCelular: 0.45, yCelular: 0.33, escalaCelular: 0.58, giro: 0, inclinar: 0.3, rodar: 1 },
-    { seletor: "#sobre", forma: iniciais, x: 0.855, y: 0.72, escala: 0.55, opacidade: 0.5, opacidadeCelular: 0, giro: -0.25, inclinar: 0.05, rodar: 0 },
-    { seletor: "#projetos", forma: telas, x: 0.87, y: 0.3, escala: 0.45, opacidade: 0.75, opacidadeCelular: 0, giro: -0.55, inclinar: 0.2, rodar: 0 },
+    { seletor: "#sobre", forma: iniciais, x: 0.9, y: 0.85, escala: 0.4, opacidade: 0.5, opacidadeCelular: 0, giro: -0.25, inclinar: 0.05, rodar: 0 },
+    { seletor: "#projetos", forma: telas, x: 0.17, y: 0.25, escala: 0.5, opacidade: 0.75, opacidadeCelular: 0, giro: -0.25, inclinar: 0.2, rodar: 0 },
     // A linha do tempo começa a se formar assim que a rolagem sai do cabeçalho dos Projetos
     { seletor: ".projects-pin", forma: linha, gatilho: "#projetos", inicio: "top -2%", x: 0.5, y: 0.5, escala: 1, opacidade: 0.9, opacidadeCelular: 0, giro: 0, inclinar: 0, rodar: 0 },
     { seletor: "#experiencia", forma: cubos, x: 0.8, y: 0.4, escala: 0.5, opacidade: 0.75, opacidadeCelular: 0, giro: 0.6, inclinar: 0.4, rodar: 1 },
-    { seletor: "#processo", forma: ciclo, x: 0.76, y: 0.25, escala: 0.5, opacidade: 0.9, opacidadeCelular: 0, giro: 0, inclinar: 0.7, rodar: 0 },
+    { seletor: "#processo", forma: ciclo, x: 0.76, y: 0.3, escala: 0.5, opacidade: 0.9, opacidadeCelular: 0, giro: 0, inclinar: 0.7, rodar: 0 },
     { seletor: ".stack", forma: estrelas, ancora: true, semVolta: true, x: 0.5, y: 0.5, escala: 1, opacidade: 0.9, opacidadeCelular: 0, giro: 0, inclinar: 0, rodar: 0 },
     { seletor: "#contato", forma: ondas, semVolta: true, x: 0.5, y: 0.83, escala: 1, opacidade: 0.55, opacidadeCelular: 0, giro: 0, inclinar: 0, rodar: 0 },
 ]
@@ -323,6 +325,7 @@ export function iniciarForma(canvas: HTMLCanvasElement, opcoes: OpcoesForma): vo
     const contexto = canvas.getContext("2d")
     if (!contexto) return
 
+    const pular = criarLimitador()
     const sorteio = criarSorteio(29)
     const formas = PARADAS.map((parada) => parada.forma(sorteio))
 
@@ -360,7 +363,7 @@ export function iniciarForma(canvas: HTMLCanvasElement, opcoes: OpcoesForma): vo
     gsap.to(entrada, { valor: 1, duration: 2.4, ease: "power3.out", delay: 0.3 })
 
     function redimensionar(): void {
-        const escala = Math.min(window.devicePixelRatio || 1, 2)
+        const escala = escalaDoCanvas()
         largura = window.innerWidth
         altura = window.innerHeight
         // Mesmo ponto em que o layout empilha os projetos (celular e tablet)
@@ -432,6 +435,7 @@ export function iniciarForma(canvas: HTMLCanvasElement, opcoes: OpcoesForma): vo
 
     function desenhar(agora: number): void {
         requestAnimationFrame(desenhar)
+        if (pular()) return
         const tempo = agora / 1000
 
         const fracao = troca.progresso

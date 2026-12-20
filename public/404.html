@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Página não encontrada · Noemi Medeiros</title>
+    <meta name="robots" content="noindex">
+    <meta name="theme-color" content="#0e0e0d">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200..500&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
+    <!-- Página avulsa, sem o Vite: o estilo fica aqui mesmo, para funcionar até sem internet -->
+    <style>
+        *{ margin: 0; padding: 0; box-sizing: border-box; }
+        body{
+            min-height: 100dvh;
+            display: grid;
+            place-items: center;
+            padding: 2rem;
+            background: radial-gradient(ellipse 60% 50% at 50% 100%, rgb(200 182 255 / 10%), transparent 70%), #0e0e0d;
+            color: #c9c5bd;
+            font-family: "Inter", system-ui, sans-serif;
+            text-align: center;
+        }
+        main{ display: flex; flex-direction: column; align-items: center; gap: 1.25rem; max-width: 520px; }
+        .codigo{ font-size: 0.8rem; letter-spacing: 0.18em; text-transform: uppercase; color: #8d8a84; }
+        h1{ font-size: clamp(2.5rem, 8vw, 4rem); font-weight: 200; line-height: 1.05; letter-spacing: -0.03em; color: #f4f1ea; }
+        i{ font-family: "Instrument Serif", Georgia, serif; color: #c8b6ff; }
+        p{ line-height: 1.6; }
+
+        /* Um ponto desce pela linha até o botão, mostrando o caminho de volta */
+        .caminho{ position: relative; width: 1px; height: 64px; margin-top: 0.5rem; background: linear-gradient(#f4f1ea00, #f4f1ea33); }
+        .caminho::after{
+            content: "";
+            position: absolute;
+            left: -2px;
+            top: 0;
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: #c8b6ff;
+            box-shadow: 0 0 10px #c8b6ff;
+            animation: descer 2.2s ease-in infinite;
+        }
+        @keyframes descer{
+            0%{ transform: translateY(0); opacity: 0; }
+            20%{ opacity: 1; }
+            90%{ transform: translateY(60px); opacity: 1; }
+            100%{ transform: translateY(60px); opacity: 0; }
+        }
+        .botao{
+            padding: 0.85rem 1.6rem;
+            border-radius: 999px;
+            background: #f4f1ea;
+            color: #0e0e0d;
+            font-weight: 500;
+            text-decoration: none;
+            animation: chamar 2.2s ease-out infinite;
+            transition: background-color 0.3s ease;
+        }
+        .botao:hover{ background: #c8b6ff; }
+        /* O botão "recebe" o ponto: um anel se abre em volta dele */
+        @keyframes chamar{
+            0%, 85%{ box-shadow: 0 0 0 0 rgb(200 182 255 / 0%); }
+            90%{ box-shadow: 0 0 0 0 rgb(200 182 255 / 50%); }
+            100%{ box-shadow: 0 0 0 14px rgb(200 182 255 / 0%); }
+        }
+        @media (prefers-reduced-motion: reduce){
+            .caminho::after, .botao{ animation: none; }
+        }
+    </style>
+</head>
+<body>
+    <main>
+        <span class="codigo" data-pt="Erro 404" data-en="Error 404">Erro 404</span>
+        <h1 data-pt="Página <i>perdida.</i>" data-en="Page <i>lost.</i>">Página <i>perdida.</i></h1>
+        <p data-pt="O endereço não existe ou mudou de lugar." data-en="This address doesn't exist or has moved.">O endereço não existe ou mudou de lugar.</p>
+        <span class="caminho" aria-hidden="true"></span>
+        <a class="botao" href="/" data-pt="Voltar ao início" data-en="Back to home">Voltar ao início</a>
+    </main>
+    <script>
+        // Mesmo idioma do site: o escolhido antes, senão o do navegador
+        var salvo = null
+        try { salvo = localStorage.getItem("idioma") } catch (erro) {}
+        var portugues = (navigator.languages || [navigator.language || ""]).some(function (l) { return l.toLowerCase().indexOf("pt") === 0 })
+        if ((salvo || (portugues ? "pt" : "en")) === "en") {
+            document.documentElement.lang = "en"
+            document.querySelectorAll("[data-en]").forEach(function (el) { el.innerHTML = el.dataset.en })
+            document.querySelector(".botao").href = "/?lang=en"
+        }
+    </script>
+</body>
+</html>

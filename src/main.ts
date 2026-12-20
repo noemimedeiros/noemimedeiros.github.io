@@ -8,6 +8,7 @@ import { aplicarIdioma, idioma, iniciarMenuDeIdioma, posicaoAntesDaTroca, rotulo
 import { renderizarIndiceProjetos, renderizarProjetos, renderizarStack } from "./render/projetos"
 import { iniciarCampo } from "./campo/campo"
 import { iniciarForma } from "./forma/forma"
+import { iniciarBatedor } from "./batedor/batedor"
 import { gsap } from "gsap"
 import { ScrollTrigger } from "gsap/ScrollTrigger"
 import { ScrollSmoother } from "gsap/ScrollSmoother"
@@ -319,6 +320,13 @@ document.fonts.ready.then(async () => {
         iniciarForma(elemento<HTMLCanvasElement>(".forma"), { cor: "#c8b6ff", corFundo: "#f4f1ea" })
     }
 })
+
+iniciarBatedor(elemento(".batedor-gatilho"), elemento(".batedor-destino"))
+
+// Página "Sem conexão": o service worker mostra ela quando a internet cai (só no site publicado)
+if ("serviceWorker" in navigator && import.meta.env.PROD) {
+    navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch(() => undefined)
+}
 
 if (!poucoMovimento) {
     iniciarCampo(elemento<HTMLCanvasElement>(".hero-field"), { cor: "#c8b6ff" })
