@@ -26,7 +26,9 @@
             var navegador = (navigator.languages || [navigator.language || ""]).some(function (lingua) {
                 return lingua.toLowerCase().indexOf("pt") === 0
             })
-            var idioma = pedido === "pt" || pedido === "en" ? pedido : salvo === "pt" || salvo === "en" ? salvo : navegador ? "pt" : "en"
+            // Buscadores navegam em inglês: sem ?lang=, recebem o padrão, para a página em português ser indexada
+            var buscador = /bot|crawl|spider|slurp|inspectiontool/i.test(navigator.userAgent)
+            var idioma = pedido === "pt" || pedido === "en" ? pedido : salvo === "pt" || salvo === "en" ? salvo : navegador || buscador ? "pt" : "en"
             document.documentElement.dataset.idioma = idioma
             if (idioma === "en") document.documentElement.lang = "en"
         })()
